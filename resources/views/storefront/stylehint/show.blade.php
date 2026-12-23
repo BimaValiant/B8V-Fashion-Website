@@ -23,7 +23,7 @@
 
             <a
                 href="{{ route('stylehint.index') }}"
-                class="inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-[12.5px] font-medium text-ink transition hover:border-ink"
+                class="inline-flex items-center gap-2 rounded-md border border-line bg-white px-4 py-2 text-[12.5px] font-medium text-ink transition hover:border-ink"
             >
                 ← Semua StyleHint
             </a>
@@ -42,8 +42,8 @@
                 <div class="flex flex-wrap items-end justify-between gap-4">
                     <div>
                         <p class="eyebrow">Eksplorasi Gaya</p>
-                        <h2 id="other-looks-heading" class="mt-2.5 font-display text-[1.85rem] leading-[1] tracking-[-0.03em] text-ink sm:text-[2.3rem]">
-                            Inspirasi OOTD lainnya.
+                        <h2 id="other-looks-heading" class="mt-2 font-display text-[1.75rem] leading-[1.05] tracking-[-0.025em] text-ink sm:text-[2.2rem]">
+                            Inspirasi OOTD Lainnya
                         </h2>
                     </div>
 
@@ -56,7 +56,7 @@
                     @foreach ($otherLooks as $other)
                         <a
                             href="{{ route('stylehint.show', $other['slug']) }}"
-                            class="group block overflow-hidden rounded-2xl border border-line bg-paper transition hover:border-ink/40"
+                            class="group block overflow-hidden rounded-lg border border-line bg-paper transition hover:border-ink/40"
                         >
                             <div class="relative aspect-[4/5] overflow-hidden bg-ecru">
                                 <img

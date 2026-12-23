@@ -39,8 +39,8 @@
         <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
                 <p class="eyebrow">Ulasan & Fit Rating</p>
-                <h2 id="reviews-heading" class="mt-2.5 font-display text-[1.9rem] leading-[1] tracking-[-0.03em] text-ink sm:text-[2.4rem]">
-                    Penilaian & kesesuaian ukuran.
+                <h2 id="reviews-heading" class="mt-2 font-display text-[1.75rem] leading-[1.05] tracking-[-0.025em] text-ink sm:text-[2.25rem]">
+                    Penilaian & kesesuaian ukuran
                 </h2>
                 <p class="mt-2.5 max-w-xl text-sm leading-relaxed text-stone">
                     Lihat bagaimana produk ini jatuh di berbagai tinggi dan berat badan pembeli sebelum memilih ukuranmu.
@@ -65,7 +65,7 @@
         {{-- Summary & Fit Rating Dashboard --}}
         <div class="mt-8 grid gap-5 {{ $showFitRating ? 'lg:grid-cols-12' : 'max-w-2xl' }}">
             {{-- Star Rating Breakdown --}}
-            <div class="{{ $showFitRating ? 'lg:col-span-5' : '' }} rounded-2xl border border-line bg-white p-5 sm:p-6">
+            <div class="{{ $showFitRating ? 'lg:col-span-5' : '' }} rounded-lg border border-line bg-white p-5 sm:p-6">
                 <div class="flex items-center gap-4">
                     <div>
                         <p class="font-display text-[2.75rem] leading-none text-ink tabular-nums" data-review-average>
@@ -109,7 +109,7 @@
 
             {{-- UNIQLO-style Fit Rating Indicator --}}
             @if ($showFitRating)
-                <div class="flex flex-col justify-between rounded-2xl border border-line bg-white p-5 sm:p-6 lg:col-span-7" data-fit-rating-card>
+                <div class="flex flex-col justify-between rounded-lg border border-line bg-white p-5 sm:p-6 lg:col-span-7" data-fit-rating-card>
                     <div>
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
@@ -183,7 +183,7 @@
                             @endphp
                             <a
                                 href="{{ route('products.show', array_merge(['slug' => $product['slug']], $bucketQuery)).'#ulasan' }}"
-                                class="rounded-xl border px-2.5 py-2 transition {{ $isBucketActive ? 'border-ink bg-ink text-paper' : 'border-line bg-paper/60 text-ink hover:border-ink/40' }}"
+                                class="rounded-md border px-2.5 py-2 transition {{ $isBucketActive ? 'border-ink bg-ink text-paper' : 'border-line bg-paper/60 text-ink hover:border-ink/40' }}"
                             >
                                 <span class="block text-[14px] font-semibold">{{ $bucket['percent'] }}%</span>
                                 <span class="mt-0.5 block text-[11px] {{ $isBucketActive ? 'text-paper/80' : 'text-stone' }}">
@@ -197,9 +197,9 @@
         </div>
 
         {{-- Review Filter Bar --}}
-        <div class="mt-6 rounded-2xl border border-line bg-white p-4 sm:p-5">
+        <div class="mt-6 rounded-lg border border-line bg-white p-4 sm:p-5">
             @if ($mySizeFilterUrl !== null)
-                <div class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-ecru/60 px-3.5 py-2.5 text-[12px]">
+                <div class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-md bg-ecru/60 px-3.5 py-2.5 text-[12px]">
                     <span class="text-stone">
                         Punya profil <span class="font-semibold text-ink">MySize ({{ $mySizeRecommendation['height'] }} cm · {{ $mySizeRecommendation['weight'] }} kg)</span>? Lihat ulasan dari pembeli dengan postur serupa.
                     </span>
@@ -300,7 +300,7 @@
                     @php
                         $fitBadgeText = ProductReview::fitLabel($review->fit_score);
                     @endphp
-                    <article data-review-card class="rounded-2xl border border-line bg-white p-5 sm:p-6">
+                    <article data-review-card class="rounded-lg border border-line bg-white p-5 sm:p-6">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2.5">
                                 <div class="flex items-center gap-0.5 text-wine" aria-label="Rating {{ $review->rating }} dari 5 bintang">
@@ -371,8 +371,8 @@
                 </div>
             @endif
         @elseif ($reviewSummary['total_count'] > 0)
-            <div class="mt-6 rounded-2xl border border-dashed border-line bg-white px-6 py-12 text-center">
-                <p class="font-display text-2xl text-ink">Tidak ada ulasan yang cocok.</p>
+            <div class="mt-6 rounded-lg border border-dashed border-line bg-white px-6 py-12 text-center">
+                <p class="font-display text-2xl text-ink">Tidak ada ulasan yang cocok</p>
                 <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-stone">
                     Belum ada ulasan dengan kombinasi filter ukuran, tinggi, atau berat badan tersebut.
                 </p>
@@ -381,8 +381,8 @@
                 </a>
             </div>
         @else
-            <div class="mt-6 rounded-2xl border border-dashed border-line bg-white px-6 py-12 text-center">
-                <p class="font-display text-2xl text-ink">Belum ada ulasan.</p>
+            <div class="mt-6 rounded-lg border border-dashed border-line bg-white px-6 py-12 text-center">
+                <p class="font-display text-2xl text-ink">Belum ada ulasan</p>
                 <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-stone">
                     Jadilah yang pertama membagikan pengalamanmu memakai {{ $product['name'] }} untuk membantu pembeli lain memilih ukuran.
                 </p>

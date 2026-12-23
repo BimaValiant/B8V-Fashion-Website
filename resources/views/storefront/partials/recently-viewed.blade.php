@@ -2,7 +2,7 @@
     <section id="terakhir-dilihat" class="border-t border-line/70 bg-paper py-14 sm:py-20" aria-labelledby="recent-heading" data-recently-viewed>
         <div class="site-container">
             <p class="eyebrow">Riwayat</p>
-            <h2 id="recent-heading" class="mt-2.5 font-display text-[1.9rem] leading-[1] tracking-[-0.03em] text-ink sm:text-[2.4rem]">
+            <h2 id="recent-heading" class="mt-2 font-display text-[1.75rem] leading-[1.05] tracking-[-0.025em] text-ink sm:text-[2.25rem]">
                 Terakhir dilihat.
             </h2>
 

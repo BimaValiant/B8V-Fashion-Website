@@ -6,6 +6,7 @@ use App\Support\Cart;
 use App\Support\Catalog;
 use App\Support\MySizeAssist;
 use App\Support\StyleHint;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -42,7 +43,7 @@ class StyleHintController extends Controller
         ]);
     }
 
-    public function addToCart(Request $request, string $slug, Cart $cart): RedirectResponse
+    public function addToCart(Request $request, string $slug, Cart $cart): RedirectResponse|JsonResponse
     {
         $look = StyleHint::find($slug);
 
@@ -65,10 +66,16 @@ class StyleHintController extends Controller
         ));
 
         if ($selectedRows === []) {
+            $message = 'Pilih minimal satu produk dari tampilan ini untuk ditambahkan ke keranjang.';
+
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $message], 422);
+            }
+
             return back()
                 ->withInput()
                 ->withErrors([
-                    'stylehint_items' => 'Pilih minimal satu produk dari tampilan ini untuk ditambahkan ke keranjang.',
+                    'stylehint_items' => $message,
                 ]);
         }
 
@@ -79,10 +86,16 @@ class StyleHintController extends Controller
             $itemSlug = (string) $row['slug'];
 
             if (! in_array($itemSlug, $allowedSlugs, true)) {
+                $message = 'Produk yang dipilih tidak termasuk dalam tampilan StyleHint ini.';
+
+                if ($request->expectsJson()) {
+                    return response()->json(['message' => $message], 422);
+                }
+
                 return back()
                     ->withInput()
                     ->withErrors([
-                        'stylehint_items' => 'Produk yang dipilih tidak termasuk dalam tampilan StyleHint ini.',
+                        'stylehint_items' => $message,
                     ]);
             }
 
@@ -95,28 +108,46 @@ class StyleHintController extends Controller
             $variant = Catalog::variant($product, $row['sku']);
 
             if ($variant === null || $variant['sku'] !== $row['sku']) {
+                $message = "Warna yang dipilih untuk {$product['name']} tidak tersedia.";
+
+                if ($request->expectsJson()) {
+                    return response()->json(['message' => $message], 422);
+                }
+
                 return back()
                     ->withInput()
                     ->withErrors([
-                        'stylehint_items' => "Warna yang dipilih untuk {$product['name']} tidak tersedia.",
+                        'stylehint_items' => $message,
                     ]);
             }
 
             $size = (string) $row['size'];
 
             if (! in_array($size, $product['sizes'], true)) {
+                $message = "Ukuran {$size} tidak tersedia untuk {$product['name']}.";
+
+                if ($request->expectsJson()) {
+                    return response()->json(['message' => $message], 422);
+                }
+
                 return back()
                     ->withInput()
                     ->withErrors([
-                        'stylehint_items' => "Ukuran {$size} tidak tersedia untuk {$product['name']}.",
+                        'stylehint_items' => $message,
                     ]);
             }
 
             if (Catalog::stockFor($product, $variant['sku'], $size) <= 0) {
+                $message = "Stok {$product['name']} ({$variant['color']} · {$size}) sedang habis. Pilih ukuran/warna lain atau hapus centangnya.";
+
+                if ($request->expectsJson()) {
+                    return response()->json(['message' => $message], 422);
+                }
+
                 return back()
                     ->withInput()
                     ->withErrors([
-                        'stylehint_items' => "Stok {$product['name']} ({$variant['color']} · {$size}) sedang habis. Pilih ukuran/warna lain atau hapus centangnya.",
+                        'stylehint_items' => $message,
                     ]);
             }
 
@@ -133,6 +164,17 @@ class StyleHintController extends Controller
 
         $addedCount = count($validatedSelections);
         $message = "{$addedCount} produk dari tampilan \"{$look['title']}\" ditambahkan ke keranjang.";
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'ok' => true,
+                'count' => $cart->count(),
+                'added_count' => $addedCount,
+                'message' => $message,
+                'cart_url' => route('cart.show'),
+                'cart' => CartController::cartSummaryPayload($cart),
+            ]);
+        }
 
         if (($data['redirect_to'] ?? 'cart') === 'back') {
             return back()->with('status', $message);

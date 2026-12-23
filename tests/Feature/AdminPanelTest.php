@@ -20,12 +20,28 @@ class AdminPanelTest extends TestCase
 
         Catalog::syncDefaultDefinitionsToDatabase();
 
-        $this->actingAs(User::factory()->create())
+        $product = Product::with('variants')->firstOrFail();
+        $variant = $product->variants->firstOrFail();
+        $nonAdmin = User::factory()->create();
+
+        $this->actingAs($nonAdmin)
             ->get(route('admin.dashboard'))
             ->assertForbidden();
 
-        $this->actingAs(User::factory()->create())
-            ->put(route('admin.products.update', Product::firstOrFail()), [])
+        $this->actingAs($nonAdmin)
+            ->put(route('admin.products.update', $product), [])
+            ->assertForbidden();
+
+        $this->actingAs($nonAdmin)
+            ->delete(route('admin.products.destroy', $product))
+            ->assertForbidden();
+
+        $this->actingAs($nonAdmin)
+            ->post(route('admin.products.variants.store', $product), [])
+            ->assertForbidden();
+
+        $this->actingAs($nonAdmin)
+            ->delete(route('admin.products.variants.destroy', [$product, $variant]))
             ->assertForbidden();
     }
 
@@ -35,7 +51,7 @@ class AdminPanelTest extends TestCase
 
         $this->actingAs($admin)->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertSee('Dashboard.')
+            ->assertSee('Dashboard')
             ->assertSee('Stok menipis');
 
         $this->actingAs($admin)->get(route('admin.products.index'))
@@ -132,7 +148,11 @@ class AdminPanelTest extends TestCase
 
         $admin = User::factory()->admin()->create();
 
-        $this->actingAs($admin)->patch(route('admin.orders.update', $order), ['status' => 'shipped'])
+        $this->actingAs($admin)->patch(route('admin.orders.update', $order), [
+            'status' => 'shipped',
+            'courier' => 'JNE',
+            'tracking_number' => 'JNE123456',
+        ])
             ->assertRedirect(route('admin.orders.show', $order));
         $this->assertSame('shipped', $order->fresh()->status);
 

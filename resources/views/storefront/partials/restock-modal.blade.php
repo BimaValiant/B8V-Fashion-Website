@@ -17,13 +17,13 @@
     <button
         type="button"
         data-restock-close
-        class="absolute inset-0 h-full w-full cursor-default bg-ink/55 backdrop-blur-sm"
+        class="absolute inset-0 h-full w-full cursor-default bg-ink/50"
         aria-label="Tutup pengingat restock"
         tabindex="-1"
     ></button>
 
     <div class="absolute inset-0 flex items-end justify-center sm:items-center sm:p-6">
-        <div class="restock-modal-panel relative max-h-[90svh] w-full overflow-y-auto rounded-t-3xl bg-paper p-5 shadow-2xl sm:max-h-[85svh] sm:max-w-md sm:rounded-3xl sm:p-7">
+        <div class="restock-modal-panel relative max-h-[90svh] w-full overflow-y-auto rounded-t-lg bg-paper p-5 shadow-xl sm:max-h-[85svh] sm:max-w-md sm:rounded-lg sm:p-7">
             <div class="flex items-start justify-between gap-4">
                 <div>
                     <p class="eyebrow">
@@ -32,8 +32,8 @@
                         </svg>
                         Notifikasi Restock
                     </p>
-                    <h2 id="restock-modal-title" class="mt-2 font-display text-[1.55rem] leading-none tracking-[-0.02em] text-ink">
-                        Ingatkan saat tersedia.
+                    <h2 id="restock-modal-title" class="mt-1.5 font-display text-[1.5rem] leading-none tracking-[-0.02em] text-ink">
+                        Ingatkan Saat Tersedia
                     </h2>
                     <p class="mt-2 text-[13px] leading-relaxed text-stone">
                         Masukkan emailmu dan kami akan langsung mengabari begitu kombinasi warna & ukuran ini kembali memiliki stok.
@@ -47,7 +47,7 @@
                 </button>
             </div>
 
-            <div class="mt-5 rounded-2xl border border-line bg-white px-4 py-3.5 text-[13px]">
+            <div class="mt-5 rounded-md border border-line bg-white px-4 py-3.5 text-[13px]">
                 <p class="font-semibold text-ink">{{ $product['name'] }}</p>
                 <p class="mt-1 text-[12px] text-stone tabular-nums">
                     Warna: <strong class="font-semibold text-ink" data-restock-modal-color>{{ $activeVariant['color'] }}</strong>
@@ -99,7 +99,7 @@
                     <button
                         type="button"
                         data-restock-close
-                        class="inline-flex min-h-11 items-center justify-center rounded-full border border-line px-5 text-[13px] font-medium text-ink transition hover:border-ink"
+                        class="inline-flex min-h-11 items-center justify-center rounded-md border border-line px-5 text-[13px] font-medium text-ink transition hover:border-ink"
                     >
                         Tutup
                     </button>

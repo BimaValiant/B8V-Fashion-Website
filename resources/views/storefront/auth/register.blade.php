@@ -5,7 +5,7 @@
 
 @section('content')
     <section class="site-container py-10 sm:py-14" aria-labelledby="register-heading">
-        <div class="mx-auto grid max-w-5xl overflow-hidden rounded-3xl border border-line bg-white lg:grid-cols-2">
+        <div class="mx-auto grid max-w-5xl overflow-hidden rounded-lg border border-line bg-white lg:grid-cols-2">
             <div class="relative hidden min-h-[600px] lg:block">
                 <img
                     src="{{ asset('images/lookbook.jpg') }}"
@@ -28,8 +28,8 @@
 
             <div class="p-6 sm:p-10 lg:p-12">
                 <p class="eyebrow">Daftar</p>
-                <h1 id="register-heading" class="mt-2.5 font-display text-[2rem] leading-[1.02] tracking-[-0.03em] text-ink sm:text-[2.4rem]">
-                    Buat akun baru.
+                <h1 id="register-heading" class="mt-2 font-display text-[2rem] leading-[1.02] tracking-[-0.03em] text-ink sm:text-[2.4rem]">
+                    Buat Akun Baru
                 </h1>
                 <p class="mt-3 text-sm leading-relaxed text-stone">
                     Isi data berikut untuk mulai berbelanja di B&amp;V.

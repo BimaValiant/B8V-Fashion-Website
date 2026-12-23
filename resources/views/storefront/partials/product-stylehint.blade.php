@@ -9,24 +9,19 @@
             <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                     <p class="eyebrow">StyleHint · Shop the Look</p>
-                    <h2 id="stylehint-heading" class="mt-2.5 font-display text-[1.9rem] leading-[1] tracking-[-0.03em] text-ink sm:text-[2.4rem]">
-                        Inspirasi padu padan.
+                    <h2 id="stylehint-heading" class="mt-2 font-display text-[1.75rem] leading-[1.05] tracking-[-0.025em] text-ink sm:text-[2.25rem]">
+                        Inspirasi Padu Padan
                     </h2>
-                    <p class="mt-2.5 max-w-xl text-sm leading-relaxed text-stone">
-                        Lihat bagaimana <strong class="font-semibold text-ink">{{ $product['name'] }}</strong> dikenakan dalam satu tampilan utuh—klik pin pada foto, sesuaikan ukuran tiap item, lalu beli sekaligus.
+                    <p class="mt-2 max-w-xl text-sm leading-relaxed text-stone">
+                        Lihat bagaimana <strong class="font-semibold text-ink">{{ $product['name'] }}</strong> dipakai dalam satu tampilan. Klik pin pada foto untuk memilih ukuran tiap item.
                     </p>
                 </div>
 
                 <a
                     href="{{ route('stylehint.index') }}"
-                    class="group inline-flex shrink-0 items-center gap-3 self-start pb-1 text-[13px] font-medium text-stone transition-colors hover:text-ink sm:self-auto"
+                    class="inline-flex shrink-0 items-center gap-1.5 self-start text-[13px] font-semibold text-ink underline decoration-line underline-offset-4 transition-colors hover:text-wine sm:self-auto"
                 >
-                    Semua inspirasi StyleHint
-                    <span class="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-ink transition duration-300 group-hover:border-ink">
-                        <svg class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-                            <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                    </span>
+                    Semua inspirasi StyleHint →
                 </a>
             </div>
 

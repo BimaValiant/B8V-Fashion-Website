@@ -2,7 +2,12 @@
 
 namespace App\Support;
 
+use App\Mail\OrderStatusMail;
 use App\Models\Order;
+use App\Models\OrderReturnRequest;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\ValidationException;
 
 class PaymentGateway
 {
@@ -26,6 +31,7 @@ class PaymentGateway
 
     public static function markOrderPaid(Order $order): Order
     {
+        $wasPaid = $order->payment_status === 'paid';
         $nextStatus = $order->status === 'pending' ? 'paid' : $order->status;
 
         $order->update([
@@ -33,6 +39,10 @@ class PaymentGateway
             'status' => $nextStatus,
             'paid_at' => $order->paid_at ?? now(),
         ]);
+
+        if (! $wasPaid && ($email = $order->notificationEmail())) {
+            Mail::to($email)->send(new OrderStatusMail($order, 'paid'));
+        }
 
         return $order;
     }
@@ -49,6 +59,172 @@ class PaymentGateway
         ]);
 
         return $order;
+    }
+
+    public static function processReturnRefund(Order $order, OrderReturnRequest $returnRequest, int $amount): OrderReturnRequest
+    {
+        if (! $returnRequest->isReturn() || $returnRequest->isRefunded() || $amount <= 0) {
+            return $returnRequest;
+        }
+
+        $pendingOtherRefunds = (int) $order->returnRequests()
+            ->whereKeyNot($returnRequest->id)
+            ->where('refund_status', OrderReturnRequest::REFUND_PENDING)
+            ->sum('refund_amount');
+
+        $remainingRefundable = max(0, $order->total - (int) $order->refunded_amount - $pendingOtherRefunds);
+
+        if ($order->isGatewayPayment()) {
+            if (! $order->isPaid()) {
+                $returnRequest->update([
+                    'refund_amount' => 0,
+                    'refund_status' => OrderReturnRequest::REFUND_NOT_APPLICABLE,
+                    'refund_method' => null,
+                    'refund_reference' => null,
+                    'refund_payload' => [
+                        'reason' => 'Pesanan belum dibayar melalui payment gateway.',
+                        'status' => OrderReturnRequest::REFUND_NOT_APPLICABLE,
+                    ],
+                    'refunded_at' => null,
+                ]);
+
+                return $returnRequest;
+            }
+
+            if ($remainingRefundable <= 0) {
+                throw ValidationException::withMessages([
+                    'return_decision' => 'Total pengembalian dana melebihi nilai pembayaran pesanan ini.',
+                ]);
+            }
+
+            $refundAmount = min($amount, $remainingRefundable);
+            $reference = self::refundReference($order, $returnRequest);
+            $processedAt = now();
+
+            $returnRequest->update([
+                'refund_amount' => $refundAmount,
+                'refund_status' => OrderReturnRequest::REFUND_REFUNDED,
+                'refund_method' => 'gateway',
+                'refund_reference' => $reference,
+                'refund_payload' => [
+                    'channel' => Order::paymentLabel($order->payment_method),
+                    'payment_reference' => $order->payment_reference,
+                    'refund_reference' => $reference,
+                    'amount' => $refundAmount,
+                    'status' => OrderReturnRequest::REFUND_REFUNDED,
+                    'processed_at' => $processedAt->toIso8601String(),
+                ],
+                'refunded_at' => $processedAt,
+            ]);
+
+            self::recordOrderRefund($order, $refundAmount, $processedAt);
+
+            return $returnRequest;
+        }
+
+        if (! ($order->isPaid() || $order->status === 'completed')) {
+            $returnRequest->update([
+                'refund_amount' => 0,
+                'refund_status' => OrderReturnRequest::REFUND_NOT_APPLICABLE,
+                'refund_method' => null,
+                'refund_reference' => null,
+                'refund_payload' => [
+                    'reason' => 'Pesanan belum memiliki pembayaran yang perlu dikembalikan.',
+                    'status' => OrderReturnRequest::REFUND_NOT_APPLICABLE,
+                ],
+                'refunded_at' => null,
+            ]);
+
+            return $returnRequest;
+        }
+
+        if ($remainingRefundable <= 0) {
+            throw ValidationException::withMessages([
+                'return_decision' => 'Total pengembalian dana melebihi nilai pembayaran pesanan ini.',
+            ]);
+        }
+
+        $refundAmount = min($amount, $remainingRefundable);
+        $reference = self::refundReference($order, $returnRequest);
+
+        $returnRequest->update([
+            'refund_amount' => $refundAmount,
+            'refund_status' => OrderReturnRequest::REFUND_PENDING,
+            'refund_method' => 'bank_transfer',
+            'refund_reference' => $reference,
+            'refund_payload' => [
+                'channel' => 'Transfer Bank Manual',
+                'original_payment_method' => $order->payment_method,
+                'refund_reference' => $reference,
+                'amount' => $refundAmount,
+                'status' => OrderReturnRequest::REFUND_PENDING,
+                'recorded_at' => now()->toIso8601String(),
+            ],
+            'refunded_at' => null,
+        ]);
+
+        return $returnRequest;
+    }
+
+    public static function completeManualRefund(
+        Order $order,
+        OrderReturnRequest $returnRequest,
+        ?string $refundReference = null,
+        ?int $actorId = null,
+    ): OrderReturnRequest {
+        if (! $returnRequest->isReturn() || ! $returnRequest->hasPendingRefund()) {
+            throw ValidationException::withMessages([
+                'return_decision' => 'Pengajuan ini tidak memiliki refund yang menunggu konfirmasi.',
+            ]);
+        }
+
+        $remainingRefundable = max(0, $order->total - (int) $order->refunded_amount);
+        $refundAmount = min((int) $returnRequest->refund_amount, $remainingRefundable);
+
+        if ($refundAmount <= 0) {
+            throw ValidationException::withMessages([
+                'return_decision' => 'Nominal pengembalian dana tidak valid atau melebihi total pembayaran pesanan.',
+            ]);
+        }
+
+        $reference = $refundReference !== null && trim($refundReference) !== ''
+            ? trim($refundReference)
+            : ($returnRequest->refund_reference ?? self::refundReference($order, $returnRequest));
+        $processedAt = now();
+
+        $returnRequest->update([
+            'refund_amount' => $refundAmount,
+            'refund_status' => OrderReturnRequest::REFUND_REFUNDED,
+            'refund_reference' => $reference,
+            'refund_payload' => array_merge($returnRequest->refund_payload ?? [], [
+                'refund_reference' => $reference,
+                'amount' => $refundAmount,
+                'status' => OrderReturnRequest::REFUND_REFUNDED,
+                'confirmed_by' => $actorId,
+                'processed_at' => $processedAt->toIso8601String(),
+            ]),
+            'refunded_at' => $processedAt,
+        ]);
+
+        self::recordOrderRefund($order, $refundAmount, $processedAt);
+
+        return $returnRequest;
+    }
+
+    private static function recordOrderRefund(Order $order, int $refundAmount, Carbon $processedAt): void
+    {
+        $newRefundedAmount = (int) $order->refunded_amount + $refundAmount;
+
+        $order->update([
+            'refunded_amount' => $newRefundedAmount,
+            'refunded_at' => $processedAt,
+            'payment_status' => $newRefundedAmount >= $order->total ? 'refunded' : 'partially_refunded',
+        ]);
+    }
+
+    private static function refundReference(Order $order, OrderReturnRequest $returnRequest): string
+    {
+        return 'REF-'.$order->order_number.'-'.$returnRequest->id;
     }
 
     public static function signWebhook(string $paymentReference, string $status): string

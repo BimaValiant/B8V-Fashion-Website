@@ -1,5 +1,5 @@
 <nav
-    class="mobile-bottom-nav fixed inset-x-0 bottom-0 z-30 border-t border-line/80 bg-paper/95 backdrop-blur-md lg:hidden"
+    class="mobile-bottom-nav fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper lg:hidden"
     aria-label="Navigasi cepat"
 >
     <div class="pb-safe mx-auto grid max-w-md grid-cols-4 px-2 pt-1">
@@ -22,13 +22,13 @@
             <span>Katalog</span>
         </a>
 
-        <a href="#baru" data-nav-link="baru" class="mobile-nav-link">
+        <a href="{{ route('try-look') }}" class="mobile-nav-link">
             <span class="mobile-nav-indicator" aria-hidden="true"></span>
             <svg class="h-[21px] w-[21px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                <path d="M5 8h14l1 12H4L5 8Z" stroke-linejoin="round" />
-                <path d="M9 10V7a3 3 0 0 1 6 0v3" stroke-linecap="round" />
+                <circle cx="12" cy="7.5" r="3" />
+                <path d="M6.5 20.5a5.5 5.5 0 0 1 11 0" stroke-linecap="round" />
             </svg>
-            <span>Koleksi</span>
+            <span>Try Look</span>
         </a>
 
         <a href="#tentang" data-nav-link="tentang" class="mobile-nav-link">

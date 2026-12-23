@@ -43,18 +43,18 @@
     <button
         type="button"
         data-review-close
-        class="absolute inset-0 h-full w-full cursor-default bg-ink/55 backdrop-blur-sm"
+        class="absolute inset-0 h-full w-full cursor-default bg-ink/50"
         aria-label="Tutup form ulasan"
         tabindex="-1"
     ></button>
 
     <div class="absolute inset-0 flex items-end justify-center sm:items-center sm:p-6">
-        <div class="review-modal-panel relative max-h-[92svh] w-full overflow-y-auto rounded-t-3xl bg-paper p-5 shadow-2xl sm:max-h-[88svh] sm:max-w-2xl sm:rounded-3xl sm:p-7">
+        <div class="review-modal-panel relative max-h-[92svh] w-full overflow-y-auto rounded-t-lg bg-paper p-5 shadow-xl sm:max-h-[88svh] sm:max-w-2xl sm:rounded-lg sm:p-7">
             <div class="flex items-start justify-between gap-4">
                 <div>
                     <p class="eyebrow">Tulis Ulasan</p>
-                    <h2 id="review-modal-title" class="mt-2 font-display text-[1.6rem] leading-none tracking-[-0.02em] text-ink">
-                        Bagikan pengalamanmu.
+                    <h2 id="review-modal-title" class="mt-1.5 font-display text-[1.55rem] leading-none tracking-[-0.02em] text-ink">
+                        Bagikan Pengalamanmu
                     </h2>
                     <p class="mt-2 text-[13px] leading-relaxed text-stone">
                         Ulasan dan feedback ukuranmu untuk <strong class="font-semibold text-ink">{{ $product['name'] }}</strong> membantu pembeli lain menemukan ukuran yang tepat.
@@ -79,7 +79,7 @@
                 <fieldset data-star-picker>
                     <legend class="form-label">Rating produk</legend>
                     <div class="flex flex-wrap items-center gap-3">
-                        <div class="inline-flex items-center gap-1 rounded-2xl border border-line bg-white px-3 py-2">
+                        <div class="inline-flex items-center gap-1 rounded-md border border-line bg-white px-3 py-2">
                             @for ($star = 1; $star <= 5; $star++)
                                 <label
                                     for="review-rating-{{ $star }}"
@@ -283,7 +283,7 @@
                     <button
                         type="button"
                         data-review-close
-                        class="inline-flex min-h-11 items-center justify-center rounded-full border border-line px-5 text-[13px] font-medium text-ink transition hover:border-ink"
+                        class="inline-flex min-h-11 items-center justify-center rounded-md border border-line px-5 text-[13px] font-medium text-ink transition hover:border-ink"
                     >
                         Batal
                     </button>

@@ -11,14 +11,13 @@ class StorefrontHomeTest extends TestCase
         $response = $this->get(route('home'));
 
         $response->assertOk();
-        $response->assertSee('Koleksi Terbaru');
-        $response->assertSee('Gaya sehari-hari,', false);
-        $response->assertSee('tanpa banyak bicara.');
+        $response->assertSee('Koleksi Terbaru 2026');
+        $response->assertSee('Potongan bersih, bahan adem');
         $response->assertSee('Jelajahi Koleksi');
-        $response->assertSee('Cari berdasarkan kategori.');
-        $response->assertSee('Lagi diskon.');
-        $response->assertSee('Baru diluncurkan.');
-        $response->assertSee('Produk andalan.');
+        $response->assertSee('Belanja per Kategori');
+        $response->assertSee('Promo Minggu Ini');
+        $response->assertSee('Baru Masuk');
+        $response->assertSee('Paling Banyak Dicari');
         $response->assertSee('Satu warna berani,');
         $response->assertSee('Tentang B&amp;V', false);
         $response->assertSee('Navigasi mobile');

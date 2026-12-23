@@ -35,6 +35,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             ProductSeeder::class,
+            RealBrandCatalogSeeder::class,
             ProductReviewSeeder::class,
         ]);
     }

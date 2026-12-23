@@ -10,12 +10,18 @@
 @endphp
 
 @section('content')
-    <section class="site-container py-10 sm:py-14" aria-labelledby="cart-heading">
+    <section
+        class="site-container py-10 sm:py-14"
+        aria-labelledby="cart-heading"
+        data-cart-page
+        data-update-url="{{ route('cart.update') }}"
+        data-remove-url="{{ route('cart.remove') }}"
+    >
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
                 <p class="eyebrow">Keranjang</p>
-                <h1 id="cart-heading" class="mt-2.5 font-display text-[2rem] leading-[1] tracking-[-0.03em] text-ink sm:text-[2.5rem]">
-                    Keranjang belanja.
+                <h1 id="cart-heading" class="mt-2 font-display text-[2rem] leading-[1] tracking-[-0.03em] text-ink sm:text-[2.5rem]">
+                    Keranjang Belanja
                 </h1>
             </div>
 
@@ -30,16 +36,16 @@
         </div>
 
         @if (count($items) === 0)
-            <div class="mx-auto mt-10 max-w-lg rounded-2xl border border-dashed border-line bg-white px-6 py-16 text-center sm:mt-14">
+            <div class="mx-auto mt-10 max-w-lg rounded-lg border border-dashed border-line bg-white px-6 py-16 text-center sm:mt-14">
                 <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-ecru text-ink" aria-hidden="true">
                     <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
                         <path d="M5 8h14l1 12H4L5 8Z" stroke-linejoin="round" />
                         <path d="M9 10V7a3 3 0 0 1 6 0v3" stroke-linecap="round" />
                     </svg>
                 </span>
-                <h2 class="mt-5 font-display text-[1.6rem] leading-none text-ink">Keranjangmu masih kosong.</h2>
+                <h2 class="mt-5 font-display text-[1.5rem] leading-none text-ink">Keranjangmu masih kosong</h2>
                 <p class="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-stone">
-                    Yuk, mulai dari potongan esensial yang paling sering kamu pakai.
+                    Pilih produk dari koleksi kami untuk mulai berbelanja.
                 </p>
                 <a href="{{ route('home') }}#baru" class="btn-dark mt-6">
                     Mulai belanja
@@ -49,29 +55,31 @@
                 </a>
             </div>
         @else
-            <div class="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-12">
+            <div class="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-12" data-cart-page-content>
                 <div class="lg:col-span-8">
-                    @if ($freeShippingRemaining > 0)
-                        <div class="rounded-xl border border-line bg-white p-4">
-                            <p class="text-[13px] text-stone">
-                                Tambah <span class="font-semibold text-ink tabular-nums">{{ Catalog::rupiah($freeShippingRemaining) }}</span> lagi untuk mendapatkan gratis ongkir.
-                            </p>
-                            <div class="mt-2.5 h-1.5 overflow-hidden rounded-full bg-ecru" aria-hidden="true">
-                                <div class="h-full rounded-full bg-ink transition-[width] duration-500" style="width: {{ $freeShippingProgress }}%"></div>
+                    <div data-cart-page-shipping-box>
+                        @if ($freeShippingRemaining > 0)
+                            <div class="rounded-md border border-line bg-white p-4">
+                                <p class="text-[13px] text-stone">
+                                    Tambah <span class="font-semibold text-ink tabular-nums">{{ Catalog::rupiah($freeShippingRemaining) }}</span> lagi untuk mendapatkan gratis ongkir.
+                                </p>
+                                <div class="mt-2.5 h-1.5 overflow-hidden rounded-full bg-ecru" aria-hidden="true">
+                                    <div class="h-full rounded-full bg-ink transition-[width] duration-500" style="width: {{ $freeShippingProgress }}%"></div>
+                                </div>
                             </div>
-                        </div>
-                    @else
-                        <div class="flex items-center gap-2.5 rounded-xl border border-line bg-white px-4 py-3.5 text-[13px] font-medium text-ink">
-                            <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-wine text-paper" aria-hidden="true">
-                                <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                                    <path d="m5 12 4.5 4.5L19 7" stroke-linecap="round" stroke-linejoin="round" />
-                                </svg>
-                            </span>
-                            Pesanan ini sudah dapat gratis ongkir.
-                        </div>
-                    @endif
+                        @else
+                            <div class="flex items-center gap-2.5 rounded-md border border-line bg-white px-4 py-3.5 text-[13px] font-medium text-ink">
+                                <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-wine text-paper" aria-hidden="true">
+                                    <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                        <path d="m5 12 4.5 4.5L19 7" stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+                                </span>
+                                Pesanan ini sudah dapat gratis ongkir.
+                            </div>
+                        @endif
+                    </div>
 
-                    <div class="mt-2 divide-y divide-line">
+                    <div class="mt-2 divide-y divide-line" data-cart-page-list>
                         @foreach ($items as $item)
                             @php
                                 $itemProduct = $item['product'];
@@ -79,8 +87,8 @@
                                 $itemStock = (int) $item['variant']['stock'];
                             @endphp
 
-                            <article class="flex gap-4 py-5 sm:gap-5" data-cart-item>
-                                <a href="{{ $itemUrl }}" class="block w-20 shrink-0 self-start overflow-hidden rounded-xl bg-mist sm:w-24" tabindex="-1" aria-hidden="true">
+                            <article class="flex gap-4 py-5 sm:gap-5" data-cart-item="{{ $item['key'] }}">
+                                <a href="{{ $itemUrl }}" class="block w-20 shrink-0 self-start overflow-hidden rounded-md bg-mist sm:w-24" tabindex="-1" aria-hidden="true">
                                     <img
                                         src="{{ asset($item['image']) }}"
                                         alt=""
@@ -109,35 +117,53 @@
                                             </p>
                                         </div>
 
-                                        <p class="shrink-0 text-[14px] font-semibold text-ink tabular-nums">
+                                        <p class="shrink-0 text-[14px] font-semibold text-ink tabular-nums" data-cart-line-total>
                                             {{ Catalog::rupiah($item['line_total']) }}
                                         </p>
                                     </div>
 
                                     <div class="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2">
-                                        <form action="{{ route('cart.update') }}" method="POST" class="flex items-center gap-2">
+                                        <form action="{{ route('cart.update') }}" method="POST" data-cart-page-update class="flex items-center gap-2">
                                             @csrf
                                             @method('PATCH')
                                             <input type="hidden" name="key" value="{{ $item['key'] }}">
 
-                                            <label for="cart-qty-{{ $loop->index }}" class="sr-only">Jumlah {{ $itemProduct['name'] }}</label>
-                                            <input
-                                                id="cart-qty-{{ $loop->index }}"
-                                                type="number"
-                                                name="quantity"
-                                                min="1"
-                                                max="{{ $itemStock }}"
-                                                value="{{ $item['quantity'] }}"
-                                                inputmode="numeric"
-                                                class="form-input w-20 px-2 py-2 text-center text-[13px] tabular-nums"
-                                            >
+                                            <div class="inline-flex items-center rounded-md border border-line bg-white">
+                                                <button
+                                                    type="button"
+                                                    data-cart-step="-1"
+                                                    class="flex h-8 w-8 items-center justify-center text-sm font-semibold text-ink transition hover:bg-ecru"
+                                                    aria-label="Kurangi jumlah {{ $itemProduct['name'] }}"
+                                                >
+                                                    −
+                                                </button>
+                                                <label for="cart-qty-{{ $loop->index }}" class="sr-only">Jumlah {{ $itemProduct['name'] }}</label>
+                                                <input
+                                                    id="cart-qty-{{ $loop->index }}"
+                                                    type="number"
+                                                    name="quantity"
+                                                    min="1"
+                                                    max="{{ $itemStock }}"
+                                                    value="{{ $item['quantity'] }}"
+                                                    inputmode="numeric"
+                                                    class="w-11 border-x border-line bg-transparent py-1 text-center text-[13px] font-semibold text-ink tabular-nums focus:outline-none"
+                                                >
+                                                <button
+                                                    type="button"
+                                                    data-cart-step="1"
+                                                    class="flex h-8 w-8 items-center justify-center text-sm font-semibold text-ink transition hover:bg-ecru"
+                                                    aria-label="Tambah jumlah {{ $itemProduct['name'] }}"
+                                                >
+                                                    +
+                                                </button>
+                                            </div>
 
-                                            <button type="submit" class="text-[12px] font-medium text-stone underline decoration-line underline-offset-4 transition-colors hover:text-ink">
+                                            <button type="submit" class="js:hidden text-[12px] font-medium text-stone underline decoration-line underline-offset-4 transition-colors hover:text-ink">
                                                 Perbarui
                                             </button>
                                         </form>
 
-                                        <form action="{{ route('cart.remove') }}" method="POST">
+                                        <form action="{{ route('cart.remove') }}" method="POST" data-cart-page-remove>
                                             @csrf
                                             @method('DELETE')
                                             <input type="hidden" name="key" value="{{ $item['key'] }}">
@@ -153,23 +179,23 @@
                 </div>
 
                 <aside class="lg:col-span-4">
-                    <div class="rounded-2xl border border-line bg-white p-6 lg:sticky lg:top-28">
+                    <div class="rounded-lg border border-line bg-white p-6 lg:sticky lg:top-28">
                         <h2 class="font-display text-[1.35rem] leading-none text-ink">Ringkasan pesanan</h2>
 
                         <dl class="mt-5 space-y-3 text-[13.5px]">
                             <div class="flex items-center justify-between gap-4">
                                 <dt class="text-stone">Subtotal</dt>
-                                <dd class="font-medium text-ink tabular-nums">{{ Catalog::rupiah($subtotal) }}</dd>
+                                <dd class="font-medium text-ink tabular-nums" data-cart-page-subtotal>{{ Catalog::rupiah($subtotal) }}</dd>
                             </div>
                             <div class="flex items-center justify-between gap-4">
                                 <dt class="text-stone">Ongkir</dt>
-                                <dd class="font-medium tabular-nums {{ $shipping === 0 ? 'text-wine' : 'text-ink' }}">
+                                <dd class="font-medium tabular-nums {{ $shipping === 0 ? 'text-wine' : 'text-ink' }}" data-cart-page-shipping>
                                     {{ $shipping === 0 ? 'Gratis' : Catalog::rupiah($shipping) }}
                                 </dd>
                             </div>
                             <div class="flex items-center justify-between gap-4 border-t border-line pt-3.5">
                                 <dt class="font-semibold text-ink">Total</dt>
-                                <dd class="text-[1.15rem] font-semibold text-ink tabular-nums">{{ Catalog::rupiah($total) }}</dd>
+                                <dd class="text-[1.15rem] font-semibold text-ink tabular-nums" data-cart-page-total>{{ Catalog::rupiah($total) }}</dd>
                             </div>
                         </dl>
 

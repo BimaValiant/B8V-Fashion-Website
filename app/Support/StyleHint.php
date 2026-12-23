@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Models\StyleHintLook;
+
 class StyleHint
 {
     /**
@@ -17,6 +19,32 @@ class StyleHint
         ];
     }
 
+    public static function ensureDatabaseSeeded(): void
+    {
+        if (! StyleHintLook::tableAvailable() || StyleHintLook::query()->exists()) {
+            return;
+        }
+
+        foreach (self::defaultDefinitions() as $index => $definition) {
+            StyleHintLook::query()->create([
+                'slug' => $definition['slug'],
+                'eyebrow' => $definition['eyebrow'],
+                'title' => $definition['title'],
+                'category' => $definition['category'],
+                'category_label' => $definition['category_label'],
+                'stylist_name' => $definition['stylist_name'],
+                'model_height' => $definition['model_height'] ?: null,
+                'occasion' => $definition['occasion'] ?: null,
+                'description' => $definition['description'],
+                'image' => $definition['image'],
+                'image_position' => $definition['image_position'],
+                'items' => $definition['items'],
+                'is_active' => true,
+                'sort_order' => $index,
+            ]);
+        }
+    }
+
     /**
      * @return array<int, array<string, mixed>>
      */
@@ -24,7 +52,31 @@ class StyleHint
     {
         $assist = $mySizeAssist ?? app(MySizeAssist::class);
 
-        $definitions = [
+        if (StyleHintLook::tableAvailable()) {
+            self::ensureDatabaseSeeded();
+            $definitions = StyleHintLook::query()
+                ->where('is_active', true)
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get()
+                ->map(fn (StyleHintLook $look): array => $look->toDefinition())
+                ->all();
+        } else {
+            $definitions = self::defaultDefinitions();
+        }
+
+        return array_values(array_filter(array_map(
+            fn (array $definition): ?array => self::enrichLook($definition, $assist),
+            $definitions,
+        )));
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public static function defaultDefinitions(): array
+    {
+        return [
             [
                 'slug' => 'city-burgundy-statement',
                 'eyebrow' => 'StyleHint · Look 01',
@@ -35,32 +87,32 @@ class StyleHint
                 'model_height' => '168 cm',
                 'occasion' => 'Kantor hingga makan malam',
                 'description' => 'Padukan warna burgundy yang tegas sebagai fokus utama dengan siluet celana kulot hitam dan aksen tas mini hangat.',
-                'image' => 'images/hero.jpg',
-                'image_position' => 'object-[50%_22%]',
+                'image' => 'images/stylehint/city-burgundy-statement.jpg',
+                'image_position' => 'object-[50%_15%]',
                 'items' => [
                     [
                         'role' => 'Atasan / Dress',
                         'slug' => 'button-down-midi-dress',
                         'sku' => 'BV-DRS-BRG',
                         'model_size' => 'M',
-                        'x' => 48,
-                        'y' => 46,
+                        'x' => 49,
+                        'y' => 42,
                     ],
                     [
                         'role' => 'Bawahan Layer',
                         'slug' => 'pleated-wide-pants',
                         'sku' => 'BV-PNT-BLK',
                         'model_size' => 'M',
-                        'x' => 46,
-                        'y' => 78,
+                        'x' => 47,
+                        'y' => 80,
                     ],
                     [
                         'role' => 'Tas & Aksesori',
                         'slug' => 'structured-mini-bag',
                         'sku' => 'BV-BAG-TNG',
                         'model_size' => 'All Size',
-                        'x' => 82,
-                        'y' => 72,
+                        'x' => 63,
+                        'y' => 63,
                     ],
                 ],
             ],
@@ -74,32 +126,32 @@ class StyleHint
                 'model_height' => '176 cm',
                 'occasion' => 'Kopi sore & akhir pekan',
                 'description' => 'Kombinasi bomber hitam berpotongan santai di luar kaos katun putih bersih, disempurnakan topi klasik warna ivory.',
-                'image' => 'images/lookbook.jpg',
-                'image_position' => 'object-[50%_20%]',
+                'image' => 'images/stylehint/weekend-street-layer.jpg',
+                'image_position' => 'object-[50%_15%]',
                 'items' => [
                     [
                         'role' => 'Outer',
                         'slug' => 'rust-bomber-jacket',
                         'sku' => 'BV-BMB-BLK',
                         'model_size' => 'L',
-                        'x' => 72,
-                        'y' => 58,
+                        'x' => 38,
+                        'y' => 36,
                     ],
                     [
                         'role' => 'Atasan',
                         'slug' => 'oversized-cotton-tee',
                         'sku' => 'BV-TEE-WHT',
                         'model_size' => 'L',
-                        'x' => 44,
-                        'y' => 50,
+                        'x' => 50,
+                        'y' => 37,
                     ],
                     [
                         'role' => 'Aksesori Kepala',
                         'slug' => 'classic-baseball-cap',
                         'sku' => 'BV-CAP-IVY',
                         'model_size' => 'All Size',
-                        'x' => 52,
-                        'y' => 16,
+                        'x' => 50,
+                        'y' => 8,
                     ],
                 ],
             ],
@@ -113,32 +165,32 @@ class StyleHint
                 'model_height' => '166 cm',
                 'occasion' => 'Kasual harian',
                 'description' => 'Potongan straight-leg jeans warna mid blue klasik yang memberikan siluet jenjang saat dipadukan dengan kaos esensial dan jam minimalis.',
-                'image' => 'images/products/straight-leg-jeans.jpg',
-                'image_position' => 'object-[50%_30%]',
+                'image' => 'images/stylehint/effortless-denim-day.jpg',
+                'image_position' => 'object-[50%_15%]',
                 'items' => [
                     [
                         'role' => 'Atasan',
                         'slug' => 'oversized-cotton-tee',
                         'sku' => 'BV-TEE-BLK',
                         'model_size' => 'S',
-                        'x' => 48,
-                        'y' => 12,
+                        'x' => 49,
+                        'y' => 34,
                     ],
                     [
                         'role' => 'Bawahan',
                         'slug' => 'straight-leg-jeans',
                         'sku' => 'BV-JNS-MBL',
                         'model_size' => '30',
-                        'x' => 40,
-                        'y' => 48,
+                        'x' => 44,
+                        'y' => 62,
                     ],
                     [
                         'role' => 'Jam & Aksesori',
                         'slug' => 'minimalist-round-watch',
                         'sku' => 'BV-WTC-SLV',
                         'model_size' => 'All Size',
-                        'x' => 78,
-                        'y' => 26,
+                        'x' => 61,
+                        'y' => 51,
                     ],
                 ],
             ],
@@ -152,32 +204,32 @@ class StyleHint
                 'model_height' => '178 cm',
                 'occasion' => 'Kerja kreatif & perjalanan kota',
                 'description' => 'Kemeja denim washed bernuansa ringan yang tetap rapi untuk bekerja, ditemani hoodie tebal hangat dan aksen jam tangan gold.',
-                'image' => 'images/categories/pria.jpg',
-                'image_position' => 'object-[50%_18%]',
+                'image' => 'images/stylehint/smart-denim-commute.jpg',
+                'image_position' => 'object-[50%_15%]',
                 'items' => [
                     [
                         'role' => 'Kemeja',
                         'slug' => 'washed-denim-shirt',
                         'sku' => 'BV-DNM-LBL',
                         'model_size' => 'L',
-                        'x' => 46,
-                        'y' => 38,
+                        'x' => 50,
+                        'y' => 34,
                     ],
                     [
                         'role' => 'Outer Hangat',
                         'slug' => 'heavyweight-hoodie',
                         'sku' => 'BV-HOD-BLK',
                         'model_size' => 'L',
-                        'x' => 62,
-                        'y' => 34,
+                        'x' => 37,
+                        'y' => 38,
                     ],
                     [
                         'role' => 'Aksesori',
                         'slug' => 'minimalist-round-watch',
                         'sku' => 'BV-WTC-GLD',
                         'model_size' => 'All Size',
-                        'x' => 59,
-                        'y' => 54,
+                        'x' => 65,
+                        'y' => 53,
                     ],
                 ],
             ],
@@ -191,32 +243,32 @@ class StyleHint
                 'model_height' => '165 cm',
                 'occasion' => 'Brunch & jalan sore',
                 'description' => 'Siluet mengalir antara midi dress berpotongan bersih, celana wide-leg warna dusty rose, serta tas mini berstruktur yang ringan dibawa.',
-                'image' => 'images/categories/wanita.jpg',
-                'image_position' => 'object-[50%_24%]',
+                'image' => 'images/stylehint/soft-pastel-stroll.jpg',
+                'image_position' => 'object-[50%_15%]',
                 'items' => [
                     [
                         'role' => 'Dress / Tunik',
                         'slug' => 'button-down-midi-dress',
                         'sku' => 'BV-DRS-RED',
                         'model_size' => 'M',
-                        'x' => 48,
-                        'y' => 36,
+                        'x' => 55,
+                        'y' => 42,
                     ],
                     [
                         'role' => 'Bawahan',
                         'slug' => 'pleated-wide-pants',
                         'sku' => 'BV-PNT-DRS',
                         'model_size' => 'M',
-                        'x' => 48,
-                        'y' => 74,
+                        'x' => 45,
+                        'y' => 80,
                     ],
                     [
                         'role' => 'Tas Selempang',
                         'slug' => 'structured-mini-bag',
                         'sku' => 'BV-BAG-TNG',
                         'model_size' => 'All Size',
-                        'x' => 40,
-                        'y' => 56,
+                        'x' => 36,
+                        'y' => 63,
                     ],
                 ],
             ],
@@ -230,41 +282,36 @@ class StyleHint
                 'model_height' => '118 cm',
                 'occasion' => 'Bermain & petualangan luar ruang',
                 'description' => 'Lapisan jaket denim yang lembut di dalam jaket hujan berwarna mustard cerah agar anak bebas bergerak di segala cuaca.',
-                'image' => 'images/products/kids-rain-jacket.jpg',
-                'image_position' => 'object-[50%_38%]',
+                'image' => 'images/stylehint/active-kids-playday.jpg',
+                'image_position' => 'object-[50%_15%]',
                 'items' => [
                     [
                         'role' => 'Outer Tahan Air',
                         'slug' => 'kids-rain-jacket',
                         'sku' => 'BV-KRJ-MST',
                         'model_size' => '6-7 th',
-                        'x' => 45,
-                        'y' => 50,
+                        'x' => 37,
+                        'y' => 42,
                     ],
                     [
                         'role' => 'Layer Denim',
                         'slug' => 'kids-denim-jacket',
                         'sku' => 'BV-KDJ-BLU',
                         'model_size' => '6-7 th',
-                        'x' => 48,
-                        'y' => 66,
+                        'x' => 50,
+                        'y' => 39,
                     ],
                     [
                         'role' => 'Pelindung Kepala',
                         'slug' => 'classic-baseball-cap',
                         'sku' => 'BV-CAP-SND',
                         'model_size' => 'All Size',
-                        'x' => 44,
-                        'y' => 34,
+                        'x' => 50,
+                        'y' => 14,
                     ],
                 ],
             ],
         ];
-
-        return array_values(array_filter(array_map(
-            fn (array $definition): ?array => self::enrichLook($definition, $assist),
-            $definitions,
-        )));
     }
 
     /**
@@ -424,7 +471,7 @@ class StyleHint
             'occasion' => $definition['occasion'],
             'description' => $definition['description'],
             'image' => $definition['image'],
-            'image_url' => asset($definition['image']),
+            'image_url' => Catalog::imageUrl($definition['image'], 'images/lookbook.jpg'),
             'image_position' => $definition['image_position'],
             'items' => $enrichedItems,
             'product_slugs' => array_values(array_unique($productSlugs)),

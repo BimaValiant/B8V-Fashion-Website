@@ -66,6 +66,17 @@ class ProductVariant extends Model
         return true;
     }
 
+    public function incrementSizeStock(string $size, int $quantity): void
+    {
+        if ($quantity <= 0) {
+            return;
+        }
+
+        $map = is_array($this->size_stock) ? $this->size_stock : [];
+        $map[$size] = max(0, (int) ($map[$size] ?? 0)) + $quantity;
+        $this->syncSizeStock($map);
+    }
+
     /**
      * @param  array<string, int|string>  $sizeStock
      */
@@ -80,6 +91,16 @@ class ProductVariant extends Model
         $this->size_stock = $normalized;
         $this->stock = array_sum($normalized);
         $this->save();
+    }
+
+    public function imagePath(string $fallback = 'images/hero.jpg'): string
+    {
+        return Catalog::resolveImagePath($this->image, $fallback);
+    }
+
+    public function imageUrl(string $fallback = 'images/hero.jpg'): string
+    {
+        return Catalog::imageUrl($this->image, $fallback);
     }
 
     /**

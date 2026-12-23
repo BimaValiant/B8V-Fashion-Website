@@ -8,7 +8,7 @@
     data-look-slug="{{ $look['slug'] }}"
     data-total-items="{{ $look['item_count'] }}"
     data-free-shipping="{{ $freeShippingThreshold }}"
-    class="grid overflow-hidden rounded-3xl border border-line bg-white lg:grid-cols-12"
+    class="grid overflow-hidden rounded-lg border border-line bg-white lg:grid-cols-12"
 >
     {{-- Left: OOTD Photo with Interactive Hotspot Pins --}}
     <div class="relative aspect-[4/5] w-full overflow-hidden bg-ecru lg:col-span-5 lg:aspect-auto lg:h-full lg:min-h-[560px]">
@@ -23,11 +23,11 @@
         <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-ink/25" aria-hidden="true"></div>
 
         <div class="absolute left-4 right-4 top-4 flex flex-wrap items-center justify-between gap-2">
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-ink/65 px-3 py-1.5 text-[10.5px] font-semibold uppercase tracking-label text-paper backdrop-blur">
+            <span class="inline-flex items-center gap-1.5 rounded-sm bg-ink/80 px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-label text-paper">
                 {{ $look['eyebrow'] }} · {{ $look['category_label'] }}
             </span>
 
-            <span class="inline-flex items-center rounded-full bg-paper/90 px-3 py-1 text-[11px] font-medium text-ink shadow-sm backdrop-blur">
+            <span class="inline-flex items-center rounded-sm bg-paper/95 px-2.5 py-1 text-[11px] font-medium text-ink">
                 {{ $look['stylist_name'] }} · {{ $look['model_height'] }}
             </span>
         </div>
@@ -57,7 +57,7 @@
             <a
                 href="{{ route('products.show', ['slug' => $firstItem['slug'], 'warna' => $firstItem['default_sku']]) }}"
                 data-popover-link
-                class="flex items-center gap-3 rounded-2xl border border-paper/20 bg-paper/95 p-3 text-ink shadow-xl backdrop-blur transition hover:bg-paper"
+                class="flex items-center gap-3 rounded-lg border border-line bg-paper p-3 text-ink shadow-lg transition hover:bg-white"
             >
                 <img
                     src="{{ $firstItem['default_image_url'] }}"
@@ -104,7 +104,7 @@
                 @if ($currentProductSlug !== null)
                     <a
                         href="{{ route('stylehint.show', $look['slug']) }}"
-                        class="inline-flex items-center gap-1.5 rounded-full border border-line px-3.5 py-1.5 text-[11.5px] font-semibold text-ink transition hover:border-ink"
+                        class="inline-flex items-center gap-1.5 rounded-md border border-line px-3.5 py-1.5 text-[11.5px] font-semibold text-ink transition hover:border-ink"
                     >
                         Detail Look
                         <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -142,7 +142,7 @@
                     <div
                         data-stylehint-item="{{ $index }}"
                         data-item-price="{{ $item['price'] }}"
-                        class="stylehint-item-row rounded-2xl border p-3.5 transition sm:p-4 {{ $loop->first ? 'is-highlighted' : '' }}"
+                        class="stylehint-item-row rounded-lg border p-3.5 transition sm:p-4 {{ $loop->first ? 'is-highlighted' : '' }}"
                     >
                         <script type="application/json" data-item-variants>@json($item['variant_map'])</script>
                         <input type="hidden" name="items[{{ $index }}][slug]" value="{{ $item['slug'] }}">
@@ -175,7 +175,7 @@
                                     height="140"
                                     loading="lazy"
                                     data-stylehint-item-img
-                                    class="h-20 w-16 rounded-xl bg-mist object-cover"
+                                    class="h-20 w-16 rounded-md bg-mist object-cover"
                                 >
                             </a>
 

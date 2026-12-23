@@ -14,8 +14,8 @@
         <div class="mt-5 flex flex-col gap-5 border-b border-line pb-7 lg:flex-row lg:items-end lg:justify-between">
             <div>
                 <p class="eyebrow">StyleHint · Shop the Look</p>
-                <h1 id="stylehint-page-heading" class="mt-2.5 font-display text-[2.1rem] leading-[1.02] tracking-[-0.03em] text-ink sm:text-[2.8rem]">
-                    Inspirasi gaya siap pakai.
+                <h1 id="stylehint-page-heading" class="mt-2 font-display text-[2rem] leading-[1.02] tracking-[-0.03em] text-ink sm:text-[2.6rem]">
+                    Inspirasi Gaya Siap Pakai
                 </h1>
                 <p class="mt-3 max-w-xl text-sm leading-relaxed text-stone">
                     Setiap foto OOTD menampilkan tag atasan, bawahan, hingga aksesori yang dipakai model. Klik satu tampilan untuk memilih ukuran masing-masing item dan beli sekaligus.
@@ -35,15 +35,22 @@
             </div>
         </div>
 
-        <p class="mt-5 text-[12.5px] text-stone">
-            Menampilkan <span class="font-semibold text-ink tabular-nums" data-stylehint-count="{{ count($looks) }}">{{ count($looks) }}</span> dari {{ $totalLooks }} inspirasi outfit
-        </p>
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <p class="text-[12.5px] text-stone">
+                Menampilkan <span class="font-semibold text-ink tabular-nums" data-stylehint-count="{{ count($looks) }}">{{ count($looks) }}</span> dari {{ $totalLooks }} inspirasi outfit
+            </p>
 
-        <div class="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <a href="{{ route('try-look') }}" class="inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-1.5 text-[12px] font-semibold text-ink transition hover:border-ink">
+                Buka Mode Studio Try the Look →
+            </a>
+        </div>
+
+        <div class="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3" data-reveal-stagger>
             @foreach ($looks as $look)
                 <article
                     data-stylehint-look-card="{{ $look['slug'] }}"
-                    class="group flex flex-col overflow-hidden rounded-3xl border border-line bg-white transition duration-300 hover:border-ink/35"
+                    data-stagger-item
+                    class="group flex flex-col overflow-hidden rounded-md border border-line bg-white transition duration-200 hover:border-ink/45"
                 >
                     <a href="{{ route('stylehint.show', $look['slug']) }}" class="relative block aspect-[4/5] overflow-hidden bg-ecru">
                         <img
@@ -52,18 +59,18 @@
                             width="720"
                             height="900"
                             loading="lazy"
-                            class="h-full w-full object-cover {{ $look['image_position'] }} transition duration-700 ease-out group-hover:scale-[1.03]"
+                            class="h-full w-full object-cover {{ $look['image_position'] }} transition duration-500 ease-out group-hover:scale-[1.03]"
                         >
-                        <span class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-ink/20" aria-hidden="true"></span>
+                        <span class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/75 via-transparent to-ink/10" aria-hidden="true"></span>
 
-                        <span class="absolute left-3.5 top-3.5 rounded-full bg-ink/65 px-3 py-1 text-[10px] font-semibold uppercase tracking-label text-paper backdrop-blur">
-                            {{ $look['category_label'] }} · {{ $look['item_count'] }} Tag
+                        <span class="absolute left-3 top-3 rounded-sm bg-paper/92 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-label text-ink">
+                            {{ $look['category_label'] }} · {{ $look['item_count'] }} item
                         </span>
 
                         @foreach ($look['items'] as $index => $item)
                             <span
-                                style="left: {{ $item['x'] }}%; top: {{ $item['y'] }}%;"
-                                class="pointer-events-none absolute flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-ink/15 bg-paper/95 text-[10.5px] font-bold text-ink shadow-md tabular-nums"
+                                style="left: {{ $item['x'] }}%; top: {{ $item['y'] }}%; transition-delay: {{ $index * 45 }}ms;"
+                                class="pointer-events-none absolute flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 scale-90 items-center justify-center rounded-full border border-ink/20 bg-paper/95 text-[10.5px] font-bold text-ink opacity-90 shadow-sm tabular-nums transition duration-300 group-hover:scale-105 group-hover:opacity-100"
                                 aria-hidden="true"
                             >
                                 {{ $index + 1 }}

@@ -6,7 +6,7 @@
     $iconSize = $large ? 'h-5 w-5' : 'h-[17px] w-[17px]';
 @endphp
 
-<form action="{{ route('wishlist.toggle') }}" method="POST" {{ $attributes->merge(['class' => '']) }}>
+<form action="{{ route('wishlist.toggle') }}" method="POST" data-wishlist-form data-wishlist-slug="{{ $slug }}" data-product-name="{{ $name }}" {{ $attributes->merge(['class' => '']) }}>
     @csrf
     <input type="hidden" name="slug" value="{{ $slug }}">
 

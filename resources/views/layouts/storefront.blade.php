@@ -3,11 +3,12 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
         <meta name="theme-color" content="#141312">
         <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
 
-        <title>@yield('title', 'B&V — Esensial untuk gaya sehari-hari')</title>
-        <meta name="description" content="@yield('meta_description', 'B&V menghadirkan pakaian esensial dengan potongan bersih, bahan nyaman, dan warna yang mudah dipadupadankan untuk gaya sehari-hari.')">
+        <title>@yield('title', 'B&V — Pakaian Harian')</title>
+        <meta name="description" content="@yield('meta_description', 'B&V menghadirkan pakaian harian dengan potongan rapi, bahan nyaman, dan warna yang mudah dipadupadankan.')">
 
         <script>
             document.documentElement.classList.add('js');
@@ -31,6 +32,7 @@
         @include('storefront.partials.header')
         @include('storefront.partials.mobile-menu')
         @include('storefront.partials.search')
+        @include('storefront.partials.cart-drawer')
 
         <main id="main-content">
             @include('storefront.partials.flash')

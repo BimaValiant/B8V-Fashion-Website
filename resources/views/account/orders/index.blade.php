@@ -24,6 +24,22 @@
 
                     <div class="mt-4 flex flex-wrap gap-2 border-t border-line/70 pt-3">
                         <a href="{{ route('account.orders.show', $order->order_number) }}" class="inline-flex min-h-9 items-center rounded-full border border-line px-4 text-[12px] font-semibold text-ink transition hover:border-ink">Lacak &amp; Detail</a>
+                        @if ($order->canBeCancelledByCustomer())
+                            <form
+                                action="{{ route('account.orders.cancel', $order->order_number) }}"
+                                method="POST"
+                                onsubmit="return confirm('Yakin ingin membatalkan pesanan ini?');"
+                            >
+                                @csrf
+                                <button type="submit" class="inline-flex min-h-9 items-center rounded-full border border-wine/40 px-4 text-[12px] font-semibold text-wine transition hover:border-wine hover:bg-wine/5">Batalkan Pesanan</button>
+                            </form>
+                        @endif
+                        @if ($order->canBeCompletedByCustomer())
+                            <form action="{{ route('account.orders.complete', $order->order_number) }}" method="POST">
+                                @csrf
+                                <button type="submit" class="inline-flex min-h-9 items-center rounded-full bg-wine px-4 text-[12px] font-semibold text-paper transition hover:bg-wine-dark">Pesanan Diterima</button>
+                            </form>
+                        @endif
                         <form action="{{ route('account.orders.reorder', $order->order_number) }}" method="POST">
                             @csrf
                             <button type="submit" class="inline-flex min-h-9 items-center rounded-full bg-ink px-4 text-[12px] font-semibold text-paper transition hover:bg-wine">Beli Lagi</button>

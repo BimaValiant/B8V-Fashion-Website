@@ -12,8 +12,8 @@ class WishlistTest extends TestCase
         $response = $this->get(route('wishlist.show'));
 
         $response->assertOk();
-        $response->assertSee('Produk yang kamu simpan.');
-        $response->assertSee('Belum ada favorit.');
+        $response->assertSee('Produk Tersimpan');
+        $response->assertSee('Belum ada favorit');
         $response->assertSee('Favorit · 0 produk');
     }
 
@@ -56,7 +56,7 @@ class WishlistTest extends TestCase
 
         $this->get(route('wishlist.show'))
             ->assertOk()
-            ->assertSee('Belum ada favorit.');
+            ->assertSee('Belum ada favorit');
     }
 
     public function test_toggle_rejects_unknown_product(): void
@@ -105,5 +105,26 @@ class WishlistTest extends TestCase
             ->assertOk()
             ->assertSee('Hapus Rust Bomber Jacket dari favorit', false)
             ->assertSee('aria-pressed="true"', false);
+    }
+
+    public function test_wishlist_toggle_supports_json_heart_pop_response(): void
+    {
+        $this->postJson(route('wishlist.toggle'), ['slug' => 'button-down-midi-dress'])
+            ->assertOk()
+            ->assertJson([
+                'ok' => true,
+                'slug' => 'button-down-midi-dress',
+                'added' => true,
+                'count' => 1,
+            ]);
+
+        $this->postJson(route('wishlist.toggle'), ['slug' => 'button-down-midi-dress'])
+            ->assertOk()
+            ->assertJson([
+                'ok' => true,
+                'slug' => 'button-down-midi-dress',
+                'added' => false,
+                'count' => 0,
+            ]);
     }
 }

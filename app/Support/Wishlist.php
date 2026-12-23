@@ -2,6 +2,11 @@
 
 namespace App\Support;
 
+use App\Models\User;
+use App\Models\WishlistItem;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
+
 class Wishlist
 {
     private const SESSION_KEY = 'wishlist';
@@ -11,16 +16,21 @@ class Wishlist
      */
     public function slugs(): array
     {
-        $slugs = session()->get(self::SESSION_KEY, []);
+        $user = Auth::user();
 
-        if (! is_array($slugs)) {
-            return [];
+        if ($user instanceof User && self::tableAvailable()) {
+            $slugs = $user->wishlistItems()
+                ->orderBy('id')
+                ->pluck('product_slug')
+                ->all();
+
+            return array_values(array_filter(
+                $slugs,
+                fn (mixed $slug): bool => is_string($slug) && Catalog::find($slug) !== null,
+            ));
         }
 
-        return array_values(array_filter(
-            $slugs,
-            fn (mixed $slug): bool => is_string($slug) && Catalog::find($slug) !== null,
-        ));
+        return $this->sessionSlugs();
     }
 
     public function has(string $slug): bool
@@ -45,7 +55,18 @@ class Wishlist
             return false;
         }
 
-        $slugs = $this->slugs();
+        $user = Auth::user();
+
+        if ($user instanceof User && self::tableAvailable()) {
+            WishlistItem::firstOrCreate([
+                'user_id' => $user->id,
+                'product_slug' => $slug,
+            ]);
+
+            return true;
+        }
+
+        $slugs = $this->sessionSlugs();
         $slugs[] = $slug;
 
         session()->put(self::SESSION_KEY, array_values(array_unique($slugs)));
@@ -55,8 +76,16 @@ class Wishlist
 
     public function remove(string $slug): void
     {
+        $user = Auth::user();
+
+        if ($user instanceof User && self::tableAvailable()) {
+            $user->wishlistItems()->where('product_slug', $slug)->delete();
+
+            return;
+        }
+
         $slugs = array_values(array_filter(
-            $this->slugs(),
+            $this->sessionSlugs(),
             fn (string $item): bool => $item !== $slug,
         ));
 
@@ -71,6 +100,12 @@ class Wishlist
 
     public function clear(): void
     {
+        $user = Auth::user();
+
+        if ($user instanceof User && self::tableAvailable()) {
+            $user->wishlistItems()->delete();
+        }
+
         session()->forget(self::SESSION_KEY);
     }
 
@@ -95,5 +130,47 @@ class Wishlist
         }
 
         return $products;
+    }
+
+    public function syncSessionToUser(User $user): void
+    {
+        if (! self::tableAvailable()) {
+            return;
+        }
+
+        foreach ($this->sessionSlugs() as $slug) {
+            WishlistItem::firstOrCreate([
+                'user_id' => $user->id,
+                'product_slug' => $slug,
+            ]);
+        }
+
+        session()->forget(self::SESSION_KEY);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function sessionSlugs(): array
+    {
+        $slugs = session()->get(self::SESSION_KEY, []);
+
+        if (! is_array($slugs)) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            $slugs,
+            fn (mixed $slug): bool => is_string($slug) && Catalog::find($slug) !== null,
+        ));
+    }
+
+    private static function tableAvailable(): bool
+    {
+        if (! app()->runningUnitTests()) {
+            return true;
+        }
+
+        return Schema::hasTable('wishlist_items');
     }
 }

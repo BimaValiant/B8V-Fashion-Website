@@ -9,12 +9,12 @@
     <button
         type="button"
         data-search-close
-        class="absolute inset-0 h-full w-full cursor-default bg-ink/55 backdrop-blur-sm"
+        class="absolute inset-0 h-full w-full cursor-default bg-ink/50"
         aria-label="Tutup pencarian"
         tabindex="-1"
     ></button>
 
-    <div class="search-panel relative mx-auto max-h-[88svh] w-full max-w-2xl overflow-y-auto bg-paper px-5 pb-8 pt-5 shadow-2xl sm:mt-6 sm:rounded-b-2xl sm:px-8 sm:pb-9 sm:pt-6">
+    <div class="search-panel relative mx-auto max-h-[88svh] w-full max-w-2xl overflow-y-auto bg-paper px-5 pb-8 pt-5 shadow-xl sm:mt-6 sm:rounded-b-lg sm:px-8 sm:pb-9 sm:pt-6">
         <div class="flex items-center justify-between gap-4">
             <p id="search-title" class="eyebrow">Cari di B&amp;V</p>
 
@@ -56,7 +56,7 @@
                     <button
                         type="button"
                         data-search-suggestion="{{ $suggestion }}"
-                        class="rounded-full border border-line px-3.5 py-1.5 text-[12.5px] font-medium text-ink/80 transition hover:border-ink hover:text-ink"
+                        class="rounded-md border border-line px-3.5 py-1.5 text-[12.5px] font-medium text-ink/80 transition hover:border-ink hover:text-ink"
                     >
                         {{ $suggestion }}
                     </button>
@@ -78,7 +78,7 @@
             <div id="search-results" class="mt-2 divide-y divide-line/70"></div>
 
             <div id="search-empty" class="hidden py-10 text-center">
-                <p class="font-display text-xl text-ink">Belum ketemu.</p>
+                <p class="font-display text-xl text-ink">Produk tidak ditemukan</p>
                 <p class="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-stone">Coba kata kunci lain seperti “kaos”, “dress”, atau “jaket”.</p>
             </div>
         </div>

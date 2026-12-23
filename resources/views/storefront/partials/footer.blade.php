@@ -9,8 +9,8 @@
         <div class="grid gap-10 border-b border-paper/10 pb-10 lg:grid-cols-12 lg:gap-8">
             <div class="lg:col-span-5">
                 <x-logo accent="text-[#E7B7BE]" class="text-[1.8rem] text-paper" />
-                <p class="mt-4 max-w-xs text-sm leading-relaxed text-paper/60">
-                    Esensial untuk gaya sehari-hari. Dibuat untuk dipakai, dicuci, dan diulang—lagi dan lagi.
+                <p class="mt-4 max-w-xs text-sm leading-relaxed text-paper/65">
+                    Pakaian harian dengan potongan rapi dan bahan nyaman. Dikirim dari Jakarta ke seluruh Indonesia.
                 </p>
             </div>
 
@@ -19,9 +19,11 @@
                     <h3 class="font-sans text-[10px] font-semibold uppercase tracking-label text-paper/60">Jelajahi</h3>
                     <ul class="mt-4 space-y-2.5 text-sm text-paper/70">
                         <li><a href="{{ route('catalog.index') }}" class="footer-link">Katalog</a></li>
-                        <li><a href="{{ $anchor('#kategori') }}" class="footer-link">Kategori</a></li>
-                        <li><a href="{{ $anchor('#baru') }}" class="footer-link">Koleksi Baru</a></li>
-                        <li><a href="{{ $anchor('#lookbook') }}" class="footer-link">Lookbook</a></li>
+                        <li><a href="{{ route('catalog.index', ['koleksi' => 'baru']) }}" class="footer-link">Koleksi Baru</a></li>
+                        <li><a href="{{ route('try-look') }}" class="footer-link">Try the Look</a></li>
+                        <li><a href="{{ route('stylehint.index') }}" class="footer-link">StyleHint</a></li>
+                        <li><a href="{{ route('stylist.index') }}" class="footer-link">Tanya Stylist</a></li>
+                        <li><a href="{{ route('tracking.form') }}" class="footer-link">Lacak Pesanan</a></li>
                         <li><a href="{{ $anchor('#tentang') }}" class="footer-link">Tentang B&amp;V</a></li>
                     </ul>
                 </div>
@@ -29,10 +31,10 @@
                 <div>
                     <h3 class="font-sans text-[10px] font-semibold uppercase tracking-label text-paper/60">Kategori</h3>
                     <ul class="mt-4 space-y-2.5 text-sm text-paper/70">
-                        <li><a href="{{ $isHome ? '#baru' : route('home', ['kategori' => 'wanita']).'#baru' }}" data-category-link="wanita" class="footer-link">Wanita</a></li>
-                        <li><a href="{{ $isHome ? '#baru' : route('home', ['kategori' => 'pria']).'#baru' }}" data-category-link="pria" class="footer-link">Pria</a></li>
-                        <li><a href="{{ $isHome ? '#baru' : route('home', ['kategori' => 'anak']).'#baru' }}" data-category-link="anak" class="footer-link">Anak</a></li>
-                        <li><a href="{{ $isHome ? '#baru' : route('home', ['kategori' => 'aksesori']).'#baru' }}" data-category-link="aksesori" class="footer-link">Aksesori</a></li>
+                        <li><a href="{{ route('catalog.index', ['kategori' => 'wanita']) }}" class="footer-link">Wanita</a></li>
+                        <li><a href="{{ route('catalog.index', ['kategori' => 'pria']) }}" class="footer-link">Pria</a></li>
+                        <li><a href="{{ route('catalog.index', ['kategori' => 'anak']) }}" class="footer-link">Anak</a></li>
+                        <li><a href="{{ route('catalog.index', ['kategori' => 'aksesori']) }}" class="footer-link">Aksesori</a></li>
                     </ul>
                 </div>
 
@@ -51,9 +53,8 @@
 
         <div class="flex flex-col gap-2 pt-5 text-[11.5px] text-paper/60 sm:flex-row sm:items-center sm:justify-between">
             <p>&copy; {{ date('Y') }} B&amp;V. Semua hak dilindungi.</p>
-            <p class="flex items-center gap-3">
+            <p class="flex items-center gap-4">
                 <span>Jakarta, Indonesia</span>
-                <span class="h-1 w-1 rounded-full bg-paper/25" aria-hidden="true"></span>
                 <a href="{{ $anchor('#top') }}" class="transition-colors hover:text-paper">Kembali ke atas ↑</a>
             </p>
         </div>

@@ -8,8 +8,8 @@
         <div class="flex flex-col gap-4 border-b border-line pb-8 sm:flex-row sm:items-end sm:justify-between">
             <div>
                 <p class="eyebrow">Favorit · {{ count($products) }} produk</p>
-                <h1 id="wishlist-heading" class="mt-2.5 font-display text-[2rem] leading-[1.02] tracking-[-0.03em] text-ink sm:text-[2.6rem]">
-                    Produk yang kamu simpan.
+                <h1 id="wishlist-heading" class="mt-2 font-display text-[2rem] leading-[1.02] tracking-[-0.03em] text-ink sm:text-[2.5rem]">
+                    Produk Tersimpan
                 </h1>
                 <p class="mt-3 max-w-md text-sm leading-relaxed text-stone">
                     Simpan potongan yang kamu suka, lalu kembali kapan saja untuk memilih ukuran dan menambahkannya ke keranjang.
@@ -35,13 +35,13 @@
                 @endforeach
             </div>
         @else
-            <div class="mx-auto mt-10 max-w-md rounded-2xl border border-dashed border-line bg-white px-6 py-14 text-center">
+            <div class="mx-auto mt-10 max-w-md rounded-lg border border-dashed border-line bg-white px-6 py-14 text-center">
                 <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-ecru text-wine" aria-hidden="true">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                         <path d="M12 20.25 4.6 13.2a4.7 4.7 0 0 1 0-6.8 4.8 4.8 0 0 1 6.8 0l.6.6.6-.6a4.8 4.8 0 0 1 6.8 0 4.7 4.7 0 0 1 0 6.8L12 20.25Z" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
                 </span>
-                <h2 class="mt-4 font-display text-[1.6rem] text-ink">Belum ada favorit.</h2>
+                <h2 class="mt-4 font-display text-[1.5rem] text-ink">Belum ada favorit</h2>
                 <p class="mt-2 text-sm leading-relaxed text-stone">
                     Ketuk ikon hati pada produk yang kamu suka, dan produk itu akan tersimpan di halaman ini.
                 </p>

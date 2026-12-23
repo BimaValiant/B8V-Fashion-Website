@@ -10,7 +10,7 @@
     <button
         type="button"
         data-gallery-zoom-close
-        class="absolute inset-0 h-full w-full cursor-default bg-ink/85 backdrop-blur-md"
+        class="absolute inset-0 h-full w-full cursor-default bg-ink/90"
         aria-label="Tutup tampilan perbesar"
         tabindex="-1"
     ></button>
@@ -54,7 +54,7 @@
                 </button>
             @endif
 
-            <div class="relative aspect-[4/5] max-h-[72svh] overflow-hidden rounded-2xl bg-mist shadow-2xl">
+            <div class="relative aspect-[4/5] max-h-[72svh] overflow-hidden rounded-lg bg-mist shadow-xl">
                 <img
                     src="{{ $activeShot['image_url'] }}"
                     alt="{{ $product['name'] }} warna {{ $activeVariant['color'] }} — {{ $activeShot['label'] }}"

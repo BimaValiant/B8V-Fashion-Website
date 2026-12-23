@@ -8,6 +8,7 @@ return [
     'in' => 'Pilihan :attribute tidak valid.',
     'regex' => 'Format :attribute tidak valid.',
     'confirmed' => 'Konfirmasi :attribute tidak cocok.',
+    'current_password' => 'Kata sandi saat ini tidak sesuai.',
     'unique' => ':attribute sudah terdaftar.',
 
     'max' => [
@@ -24,6 +25,8 @@ return [
         'name' => 'nama lengkap',
         'email' => 'email',
         'password' => 'kata sandi',
+        'password_confirmation' => 'konfirmasi kata sandi',
+        'current_password' => 'kata sandi saat ini',
         'slug' => 'produk',
         'size' => 'ukuran',
         'quantity' => 'jumlah',

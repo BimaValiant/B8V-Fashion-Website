@@ -108,7 +108,7 @@ class ProductReviewTest extends TestCase
         $this->get(route('products.show', ['slug' => 'oversized-cotton-tee', 'ulasan_ukuran' => 'L']))
             ->assertOk()
             ->assertSee('data-filtered-review-count="0"', false)
-            ->assertSee('Tidak ada ulasan yang cocok.')
+            ->assertSee('Tidak ada ulasan yang cocok')
             ->assertSee('Tampilkan Semua Ulasan');
     }
 

@@ -2,6 +2,11 @@
 
 namespace App\Support;
 
+use App\Models\User;
+use App\Models\UserSizeProfile;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
+
 class MySizeAssist
 {
     private const SESSION_KEY = 'mysize_assist';
@@ -112,13 +117,156 @@ class MySizeAssist
      */
     public function profile(string $scope): ?array
     {
+        $user = Auth::user();
+
+        if ($user instanceof User && self::tableAvailable()) {
+            $record = $user->sizeProfiles()->where('scope', $scope)->first();
+
+            if ($record !== null) {
+                return $this->normalizeProfile($scope, [
+                    'height' => $record->height,
+                    'weight' => $record->weight,
+                    'body_type' => $record->body_type,
+                    'fit_preference' => $record->fit_preference,
+                ]);
+            }
+
+            return null;
+        }
+
+        return $this->sessionProfile($scope);
+    }
+
+    /**
+     * @param  array{height: int|string, weight: int|string, body_type?: string|null, fit_preference?: string|null}  $input
+     * @return array{height: int, weight: int, body_type: string, fit_preference: string}
+     */
+    public function saveProfile(string $scope, array $input): array
+    {
+        $bodyType = (string) ($input['body_type'] ?? 'proporsional');
+        $fitPreference = (string) ($input['fit_preference'] ?? 'standar');
+
+        if (! array_key_exists($bodyType, $this->bodyTypes())) {
+            $bodyType = 'proporsional';
+        }
+
+        if (! array_key_exists($fitPreference, $this->fitPreferences($scope))) {
+            $fitPreference = 'standar';
+        }
+
+        $profile = [
+            'height' => (int) $input['height'],
+            'weight' => (int) $input['weight'],
+            'body_type' => $scope === 'kids' ? 'proporsional' : $bodyType,
+            'fit_preference' => $fitPreference,
+        ];
+
+        $user = Auth::user();
+
+        if ($user instanceof User && self::tableAvailable()) {
+            UserSizeProfile::updateOrCreate(
+                ['user_id' => $user->id, 'scope' => $scope],
+                $profile,
+            );
+
+            return $profile;
+        }
+
+        $stored = session(self::SESSION_KEY, []);
+        $stored = is_array($stored) ? $stored : [];
+        $stored[$scope] = $profile;
+
+        session()->put(self::SESSION_KEY, $stored);
+
+        return $profile;
+    }
+
+    public function forgetProfile(?string $scope = null): void
+    {
+        $user = Auth::user();
+
+        if ($user instanceof User && self::tableAvailable()) {
+            $query = $user->sizeProfiles();
+
+            if ($scope !== null) {
+                $query->where('scope', $scope);
+            }
+
+            $query->delete();
+        }
+
+        if ($scope === null) {
+            session()->forget(self::SESSION_KEY);
+
+            return;
+        }
+
+        $stored = session(self::SESSION_KEY, []);
+
+        if (! is_array($stored)) {
+            session()->forget(self::SESSION_KEY);
+
+            return;
+        }
+
+        unset($stored[$scope]);
+
+        if ($stored === []) {
+            session()->forget(self::SESSION_KEY);
+
+            return;
+        }
+
+        session()->put(self::SESSION_KEY, $stored);
+    }
+
+    public function syncSessionToUser(User $user): void
+    {
+        if (! self::tableAvailable()) {
+            return;
+        }
+
+        foreach (['adult', 'kids'] as $scope) {
+            $sessionProfile = $this->sessionProfile($scope);
+
+            if ($sessionProfile === null) {
+                continue;
+            }
+
+            $alreadySaved = $user->sizeProfiles()->where('scope', $scope)->exists();
+
+            if (! $alreadySaved) {
+                UserSizeProfile::create([
+                    'user_id' => $user->id,
+                    'scope' => $scope,
+                    ...$sessionProfile,
+                ]);
+            }
+        }
+
+        session()->forget(self::SESSION_KEY);
+    }
+
+    /**
+     * @return array{height: int, weight: int, body_type: string, fit_preference: string}|null
+     */
+    private function sessionProfile(string $scope): ?array
+    {
         $stored = session(self::SESSION_KEY, []);
 
         if (! is_array($stored) || ! isset($stored[$scope]) || ! is_array($stored[$scope])) {
             return null;
         }
 
-        $raw = $stored[$scope];
+        return $this->normalizeProfile($scope, $stored[$scope]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $raw
+     * @return array{height: int, weight: int, body_type: string, fit_preference: string}|null
+     */
+    private function normalizeProfile(string $scope, array $raw): ?array
+    {
         $limits = $this->limits($scope);
         $height = filter_var($raw['height'] ?? null, FILTER_VALIDATE_INT);
         $weight = filter_var($raw['weight'] ?? null, FILTER_VALIDATE_INT);
@@ -153,64 +301,13 @@ class MySizeAssist
         ];
     }
 
-    /**
-     * @param  array{height: int|string, weight: int|string, body_type?: string|null, fit_preference?: string|null}  $input
-     * @return array{height: int, weight: int, body_type: string, fit_preference: string}
-     */
-    public function saveProfile(string $scope, array $input): array
+    private static function tableAvailable(): bool
     {
-        $bodyType = (string) ($input['body_type'] ?? 'proporsional');
-        $fitPreference = (string) ($input['fit_preference'] ?? 'standar');
-
-        if (! array_key_exists($bodyType, $this->bodyTypes())) {
-            $bodyType = 'proporsional';
+        if (! app()->runningUnitTests()) {
+            return true;
         }
 
-        if (! array_key_exists($fitPreference, $this->fitPreferences($scope))) {
-            $fitPreference = 'standar';
-        }
-
-        $profile = [
-            'height' => (int) $input['height'],
-            'weight' => (int) $input['weight'],
-            'body_type' => $scope === 'kids' ? 'proporsional' : $bodyType,
-            'fit_preference' => $fitPreference,
-        ];
-
-        $stored = session(self::SESSION_KEY, []);
-        $stored = is_array($stored) ? $stored : [];
-        $stored[$scope] = $profile;
-
-        session()->put(self::SESSION_KEY, $stored);
-
-        return $profile;
-    }
-
-    public function forgetProfile(?string $scope = null): void
-    {
-        if ($scope === null) {
-            session()->forget(self::SESSION_KEY);
-
-            return;
-        }
-
-        $stored = session(self::SESSION_KEY, []);
-
-        if (! is_array($stored)) {
-            session()->forget(self::SESSION_KEY);
-
-            return;
-        }
-
-        unset($stored[$scope]);
-
-        if ($stored === []) {
-            session()->forget(self::SESSION_KEY);
-
-            return;
-        }
-
-        session()->put(self::SESSION_KEY, $stored);
+        return Schema::hasTable('user_size_profiles');
     }
 
     /**

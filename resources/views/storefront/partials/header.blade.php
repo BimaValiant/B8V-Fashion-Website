@@ -1,29 +1,28 @@
 @php
     $isHome = request()->routeIs('home');
-    $isCatalog = request()->routeIs('catalog.index');
+    $isCatalog = request()->routeIs('catalog.index') && request()->query('koleksi') !== 'baru';
+    $isNewCollection = request()->routeIs('catalog.index') && request()->query('koleksi') === 'baru';
     $isStyleHint = request()->routeIs('stylehint.*');
+    $isTryLook = request()->routeIs('try-look');
     $homeUrl = route('home');
     $navLinks = [
-        ['route' => 'catalog.index', 'label' => 'Katalog', 'active' => $isCatalog],
-        ['route' => 'stylehint.index', 'label' => 'StyleHint', 'active' => $isStyleHint],
-        ['href' => '#kategori', 'label' => 'Kategori'],
-        ['href' => '#baru', 'label' => 'Koleksi Baru'],
-        ['href' => '#lookbook', 'label' => 'Lookbook'],
-        ['href' => '#tentang', 'label' => 'Tentang'],
+        ['href' => route('catalog.index'), 'label' => 'Katalog', 'active' => $isCatalog],
+        ['href' => route('catalog.index', ['koleksi' => 'baru']), 'label' => 'Koleksi Baru', 'active' => $isNewCollection],
+        ['href' => route('try-look'), 'label' => 'Try the Look', 'active' => $isTryLook],
+        ['href' => route('stylehint.index'), 'label' => 'StyleHint', 'active' => $isStyleHint],
+        ['href' => $isHome ? '#tentang' : $homeUrl.'#tentang', 'label' => 'Tentang', 'navAnchor' => 'tentang'],
     ];
     $cartCount = app(\App\Support\Cart::class)->count();
     $wishlistCount = app(\App\Support\Wishlist::class)->count();
 @endphp
 
 <div class="bg-ink text-paper">
-    <div class="site-container flex h-8 items-center justify-center gap-2.5 text-center text-[10.5px] font-medium text-paper/85 sm:text-[11px]">
-        <span class="hidden text-sand sm:inline" aria-hidden="true">✦</span>
-        <span>Gratis ongkir untuk pembelian di atas Rp 300.000</span>
-        <span class="hidden text-sand sm:inline" aria-hidden="true">✦</span>
+    <div class="site-container flex h-8 items-center justify-center text-center text-[11px] font-medium text-paper/85">
+        <span data-announcement-ticker class="transition-opacity duration-300">Gratis ongkir untuk pembelian di atas Rp 300.000</span>
     </div>
 </div>
 
-<header data-site-header class="sticky top-0 z-40 border-b border-line/70 bg-paper/95 backdrop-blur-md transition-shadow duration-300">
+<header data-site-header class="sticky top-0 z-40 border-b border-line/80 bg-paper transition-shadow duration-200">
     <div class="site-container grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-3 lg:h-[72px]">
         <div class="flex items-center justify-start">
             <button
@@ -39,25 +38,16 @@
                 </svg>
             </button>
 
-            <nav class="hidden items-center gap-5 lg:flex xl:gap-7" aria-label="Navigasi utama">
+            <nav class="hidden items-center gap-4 lg:flex xl:gap-6" aria-label="Navigasi utama">
                 @foreach ($navLinks as $link)
-                    @if (isset($link['route']))
-                        <a
-                            href="{{ route($link['route']) }}"
-                            class="nav-link {{ ! empty($link['active']) ? 'is-active' : '' }}"
-                            @if (! empty($link['active'])) aria-current="page" @endif
-                        >
-                            {{ $link['label'] }}
-                        </a>
-                    @else
-                        <a
-                            href="{{ $isHome ? $link['href'] : $homeUrl.$link['href'] }}"
-                            data-nav-link="{{ ltrim($link['href'], '#') }}"
-                            class="nav-link"
-                        >
-                            {{ $link['label'] }}
-                        </a>
-                    @endif
+                    <a
+                        href="{{ $link['href'] }}"
+                        @if (! empty($link['navAnchor'])) data-nav-link="{{ $link['navAnchor'] }}" @endif
+                        class="nav-link whitespace-nowrap {{ ! empty($link['active']) ? 'is-active' : '' }}"
+                        @if (! empty($link['active'])) aria-current="page" @endif
+                    >
+                        {{ $link['label'] }}
+                    </a>
                 @endforeach
             </nav>
         </div>
@@ -105,14 +95,23 @@
                         </svg>
                     </summary>
 
-                    <div class="absolute right-0 top-full z-50 mt-2 w-60 rounded-2xl border border-line bg-white p-4 shadow-xl">
+                    <div class="absolute right-0 top-full z-50 mt-2 w-60 rounded-lg border border-line bg-white p-4 shadow-lg">
                         <p class="text-[10px] font-semibold uppercase tracking-label text-stone">Masuk sebagai</p>
                         <p class="mt-1 truncate text-sm font-semibold text-ink">{{ auth()->user()->name }}</p>
                         <p class="mt-0.5 truncate text-[12px] text-stone">{{ auth()->user()->email }}</p>
 
-                        <form action="{{ route('logout') }}" method="POST" class="mt-3 border-t border-line pt-3">
+                        <div class="mt-3 space-y-1 border-t border-line pt-3 text-[13px] font-medium text-ink">
+                            <a href="{{ route('account.index') }}" class="block rounded-md px-2 py-2 transition hover:bg-ecru">Akun Saya</a>
+                            <a href="{{ route('account.orders.index') }}" class="block rounded-md px-2 py-2 transition hover:bg-ecru">Riwayat Pesanan</a>
+                            <a href="{{ route('account.addresses.index') }}" class="block rounded-md px-2 py-2 transition hover:bg-ecru">Buku Alamat</a>
+                            @can('access-admin')
+                                <a href="{{ route('admin.dashboard') }}" class="block rounded-md px-2 py-2 text-wine transition hover:bg-ecru">Panel Admin</a>
+                            @endcan
+                        </div>
+
+                        <form action="{{ route('logout') }}" method="POST" class="mt-2 border-t border-line pt-2">
                             @csrf
-                            <button type="submit" class="inline-flex w-full items-center justify-between gap-2 rounded-xl px-2 py-2 text-left text-[13px] font-medium text-ink transition hover:bg-ecru">
+                            <button type="submit" class="inline-flex w-full items-center justify-between gap-2 rounded-md px-2 py-2 text-left text-[13px] font-medium text-ink transition hover:bg-ecru">
                                 Keluar
                                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
                                     <path d="M10 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9" stroke-linecap="round" stroke-linejoin="round" />
@@ -125,6 +124,7 @@
 
             <a
                 href="{{ route('wishlist.show') }}"
+                data-wishlist-link
                 class="icon-btn relative h-9 w-9 sm:h-10 sm:w-10"
                 aria-label="Daftar favorit{{ $wishlistCount > 0 ? ', '.$wishlistCount.' produk' : '' }}"
             >
@@ -140,6 +140,7 @@
 
             <a
                 href="{{ route('cart.show') }}"
+                data-cart-link
                 class="icon-btn relative h-9 w-9 sm:h-10 sm:w-10"
                 aria-label="Keranjang belanja{{ $cartCount > 0 ? ', '.$cartCount.' item' : '' }}"
             >
@@ -148,7 +149,7 @@
                     <path d="M9 10V7a3 3 0 0 1 6 0v3" stroke-linecap="round" />
                 </svg>
                 @if ($cartCount > 0)
-                    <span class="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-wine px-1 text-[9px] font-semibold leading-none text-paper tabular-nums" aria-hidden="true">
+                    <span data-cart-badge class="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-wine px-1 text-[9px] font-semibold leading-none text-paper tabular-nums" aria-hidden="true">
                         {{ $cartCount > 9 ? '9+' : $cartCount }}
                     </span>
                 @endif

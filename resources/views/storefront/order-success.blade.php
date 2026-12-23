@@ -29,7 +29,7 @@
 
         <div class="mx-auto mt-10 grid max-w-5xl gap-8 lg:grid-cols-12 lg:gap-10">
             <div class="space-y-6 lg:col-span-7">
-                <div class="rounded-2xl border border-line bg-white p-5 sm:p-6">
+                <div class="rounded-lg border border-line bg-white p-5 sm:p-6">
                     <h2 class="font-sans text-[10.5px] font-semibold uppercase tracking-label text-stone">Produk yang dipesan</h2>
 
                     <ul class="mt-4 divide-y divide-line/70">
@@ -89,7 +89,7 @@
                 </div>
 
                 <div class="grid gap-5 sm:grid-cols-2">
-                    <div class="rounded-2xl border border-line bg-white p-5 sm:p-6">
+                    <div class="rounded-lg border border-line bg-white p-5 sm:p-6">
                         <h2 class="font-sans text-[10.5px] font-semibold uppercase tracking-label text-stone">Dikirim ke</h2>
                         <p class="mt-3.5 text-[14px] font-semibold text-ink">{{ $order->customer_name }}</p>
                         <p class="mt-1 text-[13px] leading-relaxed text-stone">{{ $order->customer_phone }}</p>
@@ -102,7 +102,7 @@
                         </p>
                     </div>
 
-                    <div class="rounded-2xl border border-line bg-white p-5 sm:p-6">
+                    <div class="rounded-lg border border-line bg-white p-5 sm:p-6">
                         <h2 class="font-sans text-[10.5px] font-semibold uppercase tracking-label text-stone">Pembayaran</h2>
                         <p class="mt-3.5 text-[14px] font-semibold text-ink">{{ \App\Models\Order::paymentLabel($order->payment_method) }}</p>
 
@@ -135,7 +135,7 @@
                     @php
                         $payload = $order->payment_payload;
                     @endphp
-                    <div class="rounded-2xl border border-line bg-white p-5 sm:p-6" data-payment-gateway-panel>
+                    <div class="rounded-lg border border-line bg-white p-5 sm:p-6" data-payment-gateway-panel>
                         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4">
                             <div>
                                 <p class="eyebrow">Payment Gateway</p>
@@ -236,8 +236,8 @@
                 @endif
             </div>
 
-            <aside class="lg:col-span-5">
-                <div class="rounded-2xl border border-line bg-white p-6 lg:sticky lg:top-28">
+                <aside class="lg:col-span-5">
+                    <div class="rounded-lg border border-line bg-white p-6 lg:sticky lg:top-28">
                     <h2 class="font-display text-[1.35rem] leading-none text-ink">Ringkasan pembayaran</h2>
 
                     <dl class="mt-5 space-y-3 text-[13.5px]">

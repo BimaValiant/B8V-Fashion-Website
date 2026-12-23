@@ -3,10 +3,14 @@
 namespace Tests\Feature;
 
 use App\Mail\ProductRestockedMail;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Models\RestockNotification;
 use App\Models\User;
 use App\Support\Cart;
 use App\Support\Catalog;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
@@ -235,5 +239,156 @@ class RestockNotificationTest extends TestCase
         $mailable->assertSeeInHtml('XL');
         $mailable->assertSeeInHtml('Rp 149.000');
         $mailable->assertSeeInText('Lihat & Pesan Sekarang');
+    }
+
+    public function test_catalog_notify_restocked_command_is_scheduled_in_console_routes(): void
+    {
+        $events = collect(app(Schedule::class)->events());
+
+        $event = $events->first(
+            fn ($item): bool => is_string($item->command) && str_contains($item->command, 'catalog:notify-restocked'),
+        );
+
+        $this->assertNotNull($event);
+        $this->assertSame('*/5 * * * *', $event->expression);
+        $this->assertTrue($event->withoutOverlapping);
+    }
+
+    public function test_admin_saving_increased_stock_automatically_dispatches_restock_notifications(): void
+    {
+        Mail::fake();
+        Catalog::syncDefaultDefinitionsToDatabase();
+
+        $admin = User::factory()->admin()->create();
+        $product = Product::where('slug', 'oversized-cotton-tee')->with('variants')->firstOrFail();
+        $white = $product->variants->firstWhere('sku', 'BV-TEE-WHT');
+        $black = $product->variants->firstWhere('sku', 'BV-TEE-BLK');
+
+        $matchingAlert = RestockNotification::factory()
+            ->forVariant('oversized-cotton-tee', 'BV-TEE-BLK', 'Black', 'XL')
+            ->create(['email' => 'rina@example.com']);
+
+        $otherProductAlert = RestockNotification::factory()
+            ->forVariant('button-down-midi-dress', 'BV-DRS-RED', 'Red', 'L')
+            ->create(['email' => 'sinta@example.com']);
+
+        $this->actingAs($admin)
+            ->put(route('admin.products.update', $product), [
+                'name' => $product->name,
+                'description' => $product->description,
+                'price' => $product->price,
+                'is_active' => '1',
+                'variants' => [
+                    $white->id => ['size_stock' => $white->size_stock],
+                    $black->id => ['size_stock' => ['S' => 3, 'M' => 6, 'L' => 5, 'XL' => 4]],
+                ],
+            ])
+            ->assertRedirect(route('admin.products.edit', $product))
+            ->assertSessionHas(
+                'status',
+                "Produk {$product->name} berhasil diperbarui. 1 email notifikasi restock otomatis dikirim.",
+            );
+
+        Mail::assertQueued(ProductRestockedMail::class, 1);
+        Mail::assertQueued(
+            ProductRestockedMail::class,
+            fn (ProductRestockedMail $mail): bool => $mail->hasTo('rina@example.com')
+                && $mail->alert->is($matchingAlert),
+        );
+
+        $this->assertNotNull($matchingAlert->fresh()->notified_at);
+        $this->assertNull($otherProductAlert->fresh()->notified_at);
+
+        // Re-running manual dispatch or scheduled command does not send duplicates.
+        $this->actingAs($admin)
+            ->post(route('admin.restock.dispatch'))
+            ->assertRedirect(route('admin.restock.index'))
+            ->assertSessionHas('status', 'Belum ada langganan restock yang stoknya kembali tersedia.');
+
+        Mail::assertQueued(ProductRestockedMail::class, 1);
+    }
+
+    public function test_admin_activating_inactive_product_with_stock_dispatches_restock_notifications(): void
+    {
+        Mail::fake();
+        Catalog::syncDefaultDefinitionsToDatabase();
+
+        $admin = User::factory()->admin()->create();
+        $product = Product::where('slug', 'structured-mini-bag')->with('variants')->firstOrFail();
+        $product->update(['is_active' => false]);
+
+        $black = $product->variants->firstWhere('sku', 'BV-BAG-BLK');
+        $black->syncSizeStock(['All Size' => 3]);
+
+        $alert = RestockNotification::factory()
+            ->forVariant('structured-mini-bag', 'BV-BAG-BLK', 'Black', 'All Size')
+            ->create(['email' => 'maya@example.com']);
+
+        $this->actingAs($admin)
+            ->put(route('admin.products.update', $product), [
+                'name' => $product->name,
+                'description' => $product->description,
+                'price' => $product->price,
+                'is_active' => '1',
+                'variants' => [
+                    $black->id => ['size_stock' => ['All Size' => 3]],
+                ],
+            ])
+            ->assertRedirect(route('admin.products.edit', $product));
+
+        Mail::assertQueued(ProductRestockedMail::class, 1);
+        $this->assertNotNull($alert->fresh()->notified_at);
+    }
+
+    public function test_cancelling_order_restoring_sold_out_stock_dispatches_restock_notifications(): void
+    {
+        Mail::fake();
+        Catalog::syncDefaultDefinitionsToDatabase();
+
+        $variant = ProductVariant::where('sku', 'BV-BAG-TNG')->firstOrFail();
+        $variant->decrementSizeStock('All Size', 4);
+        $this->assertSame(0, $variant->fresh()->stockForSize('All Size'));
+
+        $alert = RestockNotification::factory()
+            ->forVariant('structured-mini-bag', 'BV-BAG-TNG', 'Tangerine', 'All Size')
+            ->create(['email' => 'tina@example.com']);
+
+        $order = Order::create([
+            'order_number' => 'BV-20261223-RST01',
+            'customer_name' => 'Budi',
+            'customer_phone' => '0812',
+            'shipping_address' => 'Jl. Mawar',
+            'city' => 'Jakarta',
+            'postal_code' => '12110',
+            'payment_method' => 'cod',
+            'subtotal' => 449000,
+            'shipping_cost' => 0,
+            'total' => 449000,
+            'status' => 'pending',
+        ]);
+        $order->items()->create([
+            'product_slug' => 'structured-mini-bag',
+            'product_name' => 'Structured Mini Bag',
+            'color' => 'Tangerine',
+            'sku' => 'BV-BAG-TNG',
+            'size' => 'All Size',
+            'unit_price' => 449000,
+            'quantity' => 4,
+            'line_total' => 449000,
+        ]);
+
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->patch(route('admin.orders.update', $order), ['status' => 'cancelled'])
+            ->assertRedirect(route('admin.orders.show', $order));
+
+        Mail::assertQueued(ProductRestockedMail::class, 1);
+        Mail::assertQueued(
+            ProductRestockedMail::class,
+            fn (ProductRestockedMail $mail): bool => $mail->hasTo('tina@example.com')
+                && $mail->alert->is($alert),
+        );
+        $this->assertNotNull($alert->fresh()->notified_at);
     }
 }

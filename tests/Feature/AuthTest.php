@@ -4,8 +4,13 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Support\Cart;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class AuthTest extends TestCase
@@ -16,12 +21,12 @@ class AuthTest extends TestCase
     {
         $this->get(route('login'))
             ->assertOk()
-            ->assertSee('Selamat datang kembali.')
+            ->assertSee('Masuk ke Akun B&amp;V', false)
             ->assertSee('Daftar sekarang');
 
         $this->get(route('register'))
             ->assertOk()
-            ->assertSee('Buat akun baru.')
+            ->assertSee('Buat Akun Baru')
             ->assertSee('Sudah punya akun?');
     }
 
@@ -166,5 +171,116 @@ class AuthTest extends TestCase
             ->assertOk()
             ->assertSee('value="Dimas Prakoso"', false)
             ->assertSee('value="dimas@example.com"', false);
+    }
+
+    public function test_guest_can_request_and_reset_password(): void
+    {
+        Notification::fake();
+
+        $user = User::factory()->create([
+            'email' => 'lupa@example.com',
+            'password' => Hash::make('lama12345'),
+        ]);
+
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee(route('password.request'));
+
+        $this->get(route('password.request'))
+            ->assertOk()
+            ->assertSee('Lupa Kata Sandi?');
+
+        $this->post(route('password.email'), [
+            'email' => 'Lupa@Example.com',
+        ])
+            ->assertRedirect()
+            ->assertSessionHas('status', 'Tautan atur ulang kata sandi telah dikirim ke email kamu.');
+
+        $capturedToken = null;
+        Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $notification) use (&$capturedToken): bool {
+            $capturedToken = $notification->token;
+
+            return true;
+        });
+
+        $this->assertNotNull($capturedToken);
+
+        $this->get(route('password.reset', ['token' => $capturedToken, 'email' => $user->email]))
+            ->assertOk()
+            ->assertSee('Atur Ulang Kata Sandi');
+
+        $this->post(route('password.update'), [
+            'token' => $capturedToken,
+            'email' => $user->email,
+            'password' => 'baru12345',
+            'password_confirmation' => 'baru12345',
+        ])
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('status', 'Kata sandi kamu berhasil diatur ulang.');
+
+        $this->assertTrue(Hash::check('baru12345', $user->fresh()->password));
+        $this->assertFalse(Password::broker()->tokenExists($user, $capturedToken));
+    }
+
+    public function test_password_reset_rejects_invalid_token(): void
+    {
+        $user = User::factory()->create(['email' => 'valid@example.com']);
+
+        $this->from(route('password.reset', ['token' => 'invalid-token', 'email' => $user->email]))
+            ->post(route('password.update'), [
+                'token' => 'invalid-token',
+                'email' => $user->email,
+                'password' => 'baru12345',
+                'password_confirmation' => 'baru12345',
+            ])
+            ->assertSessionHasErrors('email');
+    }
+
+    public function test_registration_sends_verification_email_and_user_can_verify(): void
+    {
+        Notification::fake();
+
+        $this->post(route('register.store'), [
+            'name' => 'Ayu Lestari',
+            'email' => 'ayu@example.com',
+            'password' => 'rahasia123',
+            'password_confirmation' => 'rahasia123',
+        ])->assertRedirect(route('home'));
+
+        $user = User::where('email', 'ayu@example.com')->firstOrFail();
+        $this->assertFalse($user->hasVerifiedEmail());
+
+        Notification::assertSentTo($user, VerifyEmail::class);
+
+        $this->actingAs($user)
+            ->get(route('verification.notice'))
+            ->assertOk()
+            ->assertSee('Verifikasi Alamat Emailmu');
+
+        $this->actingAs($user)
+            ->post(route('verification.send'))
+            ->assertRedirect()
+            ->assertSessionHas('status');
+
+        Notification::assertSentToTimes($user, VerifyEmail::class, 2);
+
+        $invalidUrl = route('verification.verify', [
+            'id' => $user->id,
+            'hash' => sha1($user->email),
+        ]);
+        $this->actingAs($user)->get($invalidUrl)->assertForbidden();
+
+        $signedUrl = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(30),
+            ['id' => $user->id, 'hash' => sha1($user->email)],
+        );
+
+        $this->actingAs($user)
+            ->get($signedUrl)
+            ->assertRedirect(route('account.index'))
+            ->assertSessionHas('status', 'Email kamu berhasil diverifikasi!');
+
+        $this->assertTrue($user->fresh()->hasVerifiedEmail());
     }
 }

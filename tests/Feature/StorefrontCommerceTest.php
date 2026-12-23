@@ -22,7 +22,7 @@ class StorefrontCommerceTest extends TestCase
         $response->assertSee('Rp 429.000');
         $response->assertSee('Tambah ke Keranjang');
         $response->assertSee('Panduan ukuran');
-        $response->assertSee('Kamu mungkin juga suka.');
+        $response->assertSee('Produk Lainnya');
         $response->assertSee('Pilih warna');
         $response->assertSee('BV-DRS-RED');
         $response->assertSee('BV-DRS-BRG');

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\OrderStatusMail;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariant;
@@ -11,6 +12,7 @@ use App\Support\PaymentGateway;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -18,7 +20,7 @@ use Illuminate\View\View;
 
 class CheckoutController extends Controller
 {
-    public function create(Cart $cart): View|RedirectResponse
+    public function create(Request $request, Cart $cart): View|RedirectResponse
     {
         if ($cart->count() === 0) {
             return redirect()
@@ -26,12 +28,18 @@ class CheckoutController extends Controller
                 ->with('status', 'Keranjang masih kosong. Pilih produk terlebih dahulu.');
         }
 
+        $user = $request->user();
+        $savedAddresses = $user !== null ? $user->addresses()->get() : collect();
+        $defaultAddress = $savedAddresses->firstWhere('is_default', true) ?? $savedAddresses->first();
+
         return view('storefront.checkout', [
             'items' => $cart->items(),
             'subtotal' => $cart->subtotal(),
             'shipping' => $cart->shipping(),
             'total' => $cart->total(),
             'paymentOptions' => Order::paymentOptions(),
+            'savedAddresses' => $savedAddresses,
+            'defaultAddress' => $defaultAddress,
         ]);
     }
 
@@ -133,6 +141,10 @@ class CheckoutController extends Controller
 
         Catalog::flushCache();
         $cart->clear();
+
+        if ($email = $order->notificationEmail()) {
+            Mail::to($email)->send(new OrderStatusMail($order, 'placed'));
+        }
 
         return redirect()
             ->route('checkout.success', $order->order_number)

@@ -5,7 +5,7 @@
 
 @section('content')
     <section class="site-container py-10 sm:py-14" aria-labelledby="login-heading">
-        <div class="mx-auto grid max-w-5xl overflow-hidden rounded-3xl border border-line bg-white lg:grid-cols-2">
+        <div class="mx-auto grid max-w-5xl overflow-hidden rounded-lg border border-line bg-white lg:grid-cols-2">
             <div class="relative hidden min-h-[560px] lg:block">
                 <img
                     src="{{ asset('images/hero.jpg') }}"
@@ -28,8 +28,8 @@
 
             <div class="p-6 sm:p-10 lg:p-12">
                 <p class="eyebrow">Masuk</p>
-                <h1 id="login-heading" class="mt-2.5 font-display text-[2rem] leading-[1.02] tracking-[-0.03em] text-ink sm:text-[2.4rem]">
-                    Selamat datang kembali.
+                <h1 id="login-heading" class="mt-2 font-display text-[2rem] leading-[1.02] tracking-[-0.03em] text-ink sm:text-[2.4rem]">
+                    Masuk ke Akun B&amp;V
                 </h1>
                 <p class="mt-3 text-sm leading-relaxed text-stone">
                     Masukkan email dan kata sandi akun B&amp;V kamu.
@@ -69,14 +69,19 @@
                     </div>
 
                     <div>
-                        <label for="password" class="form-label">Kata sandi</label>
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="password" class="form-label mb-0">Kata sandi</label>
+                            <a href="{{ route('password.request') }}" class="text-[12px] font-medium text-stone underline decoration-line underline-offset-4 transition-colors hover:text-wine">
+                                Lupa kata sandi?
+                            </a>
+                        </div>
                         <input
                             id="password"
                             type="password"
                             name="password"
                             autocomplete="current-password"
                             required
-                            class="form-input"
+                            class="form-input mt-2"
                             @error('password') aria-invalid="true" aria-describedby="password-error" @enderror
                         >
                         @error('password')

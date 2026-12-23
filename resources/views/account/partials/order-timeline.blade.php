@@ -48,4 +48,20 @@
             </li>
         @endforeach
     </ol>
+
+    @if ($order->courier && $order->tracking_number)
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-paper/60 px-4 py-3 text-[13px]" data-shipping-tracking>
+            <div>
+                <p class="text-[10.5px] font-semibold uppercase tracking-label text-stone">Informasi Pengiriman</p>
+                <p class="mt-0.5 font-semibold text-ink">
+                    {{ $order->courier }} · <span class="tabular-nums" data-tracking-number>{{ $order->tracking_number }}</span>
+                </p>
+            </div>
+            @if ($order->shipped_at)
+                <span class="text-[12px] text-stone tabular-nums">
+                    Dikirim {{ $order->shipped_at->translatedFormat('d M Y, H:i') }}
+                </span>
+            @endif
+        </div>
+    @endif
 @endif

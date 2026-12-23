@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 
@@ -95,14 +96,41 @@ class RestockNotification extends Model
     }
 
     /**
-     * Queue restock emails for all pending alerts whose variant and size now have stock available.
+     * Queue restock emails for pending alerts whose variant and size now have stock available.
+     *
+     * @param  string|array<int, string>|null  $productSlugs
      */
-    public static function dispatchAvailableAlerts(): int
+    public static function dispatchAvailableAlerts(string|array|null $productSlugs = null): int
     {
+        if (! self::tableAvailable()) {
+            return 0;
+        }
+
+        if (is_array($productSlugs)) {
+            $productSlugs = array_values(array_unique(array_filter(
+                $productSlugs,
+                fn (mixed $slug): bool => is_string($slug) && $slug !== '',
+            )));
+
+            if ($productSlugs === []) {
+                return 0;
+            }
+        }
+
+        Catalog::flushCache();
+
         $dispatched = 0;
 
         self::query()
             ->pending()
+            ->when(
+                is_string($productSlugs),
+                fn (Builder $query) => $query->where('product_slug', $productSlugs),
+            )
+            ->when(
+                is_array($productSlugs),
+                fn (Builder $query) => $query->whereIn('product_slug', $productSlugs),
+            )
             ->chunkById(100, function ($alerts) use (&$dispatched): void {
                 foreach ($alerts as $alert) {
                     $product = Catalog::find($alert->product_slug);
@@ -115,12 +143,22 @@ class RestockNotification extends Model
                         continue;
                     }
 
-                    Mail::to($alert->email)->send(
-                        (new ProductRestockedMail($alert, $product))->afterCommit(),
-                    );
+                    DB::transaction(function () use ($alert, $product, &$dispatched): void {
+                        $claimed = self::query()
+                            ->whereKey($alert->id)
+                            ->whereNull('notified_at')
+                            ->update(['notified_at' => now()]);
 
-                    $alert->update(['notified_at' => now()]);
-                    $dispatched++;
+                        if ($claimed === 0) {
+                            return;
+                        }
+
+                        Mail::to($alert->email)->send(
+                            (new ProductRestockedMail($alert, $product))->afterCommit(),
+                        );
+
+                        $dispatched++;
+                    });
                 }
             });
 

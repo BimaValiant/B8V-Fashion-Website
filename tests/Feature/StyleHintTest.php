@@ -41,7 +41,7 @@ class StyleHintTest extends TestCase
     {
         $this->get(route('stylehint.index'))
             ->assertOk()
-            ->assertSee('Inspirasi gaya siap pakai.')
+            ->assertSee('Inspirasi Gaya Siap Pakai')
             ->assertSee('data-stylehint-count="6"', false)
             ->assertSee('City Burgundy Statement')
             ->assertSee('Weekend Street Layer')
@@ -78,7 +78,7 @@ class StyleHintTest extends TestCase
         $response->assertSee('Structured Mini Bag');
         $response->assertSee('Rp 1.137.000');
         $response->assertSee('Beli Semua (3 Produk)');
-        $response->assertSee('Inspirasi OOTD lainnya.');
+        $response->assertSee('Inspirasi OOTD Lainnya');
 
         $this->get(route('stylehint.show', 'tidak-ada'))->assertNotFound();
     }
@@ -88,7 +88,7 @@ class StyleHintTest extends TestCase
         $response = $this->get(route('products.show', 'oversized-cotton-tee'));
 
         $response->assertOk();
-        $response->assertSee('Inspirasi padu padan.');
+        $response->assertSee('Inspirasi Padu Padan');
         $response->assertSee('Look 1 · Weekend Street Layer');
         $response->assertSee('Look 2 · Effortless Denim Day');
         $response->assertSee('Produk Ini');

@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 class Catalog
 {
@@ -119,7 +120,7 @@ class Catalog
      */
     public static function allSizes(): array
     {
-        $preferredOrder = ['S', 'M', 'L', 'XL', '28', '30', '32', '34', '4-5 th', '6-7 th', '8-9 th', '10-11 th', 'All Size'];
+        $preferredOrder = ['S', 'M', 'L', 'XL', '28', '30', '32', '34', '36', '37', '38', '39', '40', '41', '42', '43', '4-5 th', '6-7 th', '8-9 th', '10-11 th', 'All Size'];
         $sizes = [];
 
         foreach (self::products() as $product) {
@@ -827,6 +828,48 @@ class Catalog
     }
 
     /**
+     * Resolve a stored image path (uploaded storage path, public path, extensionless preset, or URL).
+     */
+    public static function resolveImagePath(?string $path, string $fallback = 'images/hero.jpg'): string
+    {
+        $normalized = ltrim(str_replace('\\', '/', trim((string) $path)), '/');
+
+        if ($normalized === '') {
+            return $fallback;
+        }
+
+        if (str_starts_with($normalized, 'http://') || str_starts_with($normalized, 'https://')) {
+            return $normalized;
+        }
+
+        $existing = self::findExistingImage($normalized);
+
+        if ($existing !== null) {
+            return $existing;
+        }
+
+        if (str_starts_with($normalized, 'storage/') && preg_match('/\.(jpe?g|png|webp)$/i', $normalized) === 1) {
+            return $normalized;
+        }
+
+        return $fallback;
+    }
+
+    /**
+     * Build a public URL for a stored product or StyleHint image path.
+     */
+    public static function imageUrl(?string $path, string $fallback = 'images/hero.jpg'): string
+    {
+        $resolved = self::resolveImagePath($path, $fallback);
+
+        if (str_starts_with($resolved, 'http://') || str_starts_with($resolved, 'https://')) {
+            return $resolved;
+        }
+
+        return asset($resolved);
+    }
+
+    /**
      * Resolve available stock for a variant, optionally narrowed to a specific size.
      *
      * @param  array<string, mixed>  $product
@@ -889,7 +932,7 @@ class Catalog
                 'hex' => $variant['hex'],
                 'sku' => $variant['sku'],
                 'image' => $image,
-                'image_url' => asset($image),
+                'image_url' => self::imageUrl($image),
                 'gallery' => $gallery,
                 'size_stock' => $sizeStock,
                 'stock' => array_sum($sizeStock),
@@ -948,8 +991,22 @@ class Catalog
 
     private static function findExistingImage(string $base): ?string
     {
+        $normalized = ltrim(str_replace('\\', '/', trim($base)), '/');
+
+        if ($normalized === '') {
+            return null;
+        }
+
+        if (is_file(public_path($normalized))) {
+            return $normalized;
+        }
+
+        if (str_starts_with($normalized, 'storage/') && Storage::disk('public')->exists(substr($normalized, 8))) {
+            return $normalized;
+        }
+
         foreach (['jpg', 'jpeg', 'png', 'webp'] as $extension) {
-            $candidate = $base.'.'.$extension;
+            $candidate = $normalized.'.'.$extension;
 
             if (is_file(public_path($candidate))) {
                 return $candidate;
@@ -1014,7 +1071,7 @@ class Catalog
                 'label' => 'Tampak depan',
                 'caption' => '',
                 'image' => $primaryImage,
-                'image_url' => asset($primaryImage),
+                'image_url' => self::imageUrl($primaryImage),
                 'origin' => '50% 50%',
                 'scale' => 1.0,
             ]];
@@ -1035,7 +1092,7 @@ class Catalog
                 'label' => $angle['label'],
                 'caption' => $angle['caption'],
                 'image' => $resolvedImage,
-                'image_url' => asset($resolvedImage),
+                'image_url' => self::imageUrl($resolvedImage),
                 'origin' => $hasDedicatedFile ? '50% 50%' : ($angle['origin'] ?? '50% 50%'),
                 'scale' => $hasDedicatedFile ? 1.0 : (float) ($angle['scale'] ?? 1.0),
             ];

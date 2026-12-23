@@ -12,7 +12,7 @@ class CatalogPageTest extends TestCase
         $response = $this->get(route('catalog.index'));
 
         $response->assertOk();
-        $response->assertSee('Semua produk.');
+        $response->assertSee('Semua Produk');
         $response->assertSee('Menampilkan');
         $response->assertSee('data-catalog-count="12"', false);
         $response->assertSee('dari 12 produk');
@@ -20,6 +20,7 @@ class CatalogPageTest extends TestCase
         $response->assertSee('Koleksi');
         $response->assertSee('Ukuran');
         $response->assertSee('Rentang harga');
+        $response->assertSee('Pilih berdasarkan');
         $response->assertSee('Urutkan');
         $response->assertSee('id="catalog-filter-popup"', false);
         $response->assertSee('Terapkan Filter');
@@ -173,7 +174,7 @@ class CatalogPageTest extends TestCase
         $this->get(route('catalog.index', ['q' => 'tidak-ada-produk']))
             ->assertOk()
             ->assertSee('data-catalog-count="0"', false)
-            ->assertSee('Produk tidak ditemukan.')
+            ->assertSee('Produk tidak ditemukan')
             ->assertSee('Reset Filter');
     }
 

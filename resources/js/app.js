@@ -1,3 +1,7 @@
+import { bootLookbookStudios } from './lookbook-studio';
+import { bootCartDrawer } from './cart-drawer';
+import { bootCatalogPolish } from './catalog-polish';
+
 const html = document.documentElement;
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const desktopQuery = window.matchMedia('(min-width: 1024px)');
@@ -1476,6 +1480,107 @@ if (reviewFilterForm) {
 }
 
 /* -------------------------------------------------------------------------- */
+/*  Saved address quick-fill on checkout                                      */
+/* -------------------------------------------------------------------------- */
+
+const savedAddressButtons = $$('[data-saved-address]');
+
+savedAddressButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+        const fields = {
+            customer_name: button.dataset.recipientName ?? '',
+            customer_phone: button.dataset.phone ?? '',
+            shipping_address: button.dataset.address ?? '',
+            city: button.dataset.city ?? '',
+            postal_code: button.dataset.postalCode ?? '',
+        };
+
+        Object.entries(fields).forEach(([id, value]) => {
+            const input = document.getElementById(id);
+
+            if (input) {
+                input.value = value;
+            }
+        });
+
+        savedAddressButtons.forEach((candidate) => {
+            const isSelected = candidate === button;
+            candidate.classList.toggle('border-ink', isSelected);
+            candidate.classList.toggle('bg-ink', isSelected);
+            candidate.classList.toggle('text-paper', isSelected);
+            candidate.classList.toggle('border-line', !isSelected);
+            candidate.classList.toggle('bg-paper', !isSelected);
+            candidate.classList.toggle('text-ink', !isSelected);
+        });
+    });
+});
+
+/* -------------------------------------------------------------------------- */
+/*  Self-service return / size exchange form sync                             */
+/* -------------------------------------------------------------------------- */
+
+const returnForm = $('[data-return-form]');
+
+if (returnForm) {
+    const itemSelect = $('[data-return-item-select]', returnForm);
+    const typeSelect = $('[data-return-type-select]', returnForm);
+    const sizeWrap = $('[data-return-size-wrap]', returnForm);
+    const sizeSelect = $('[data-return-size-select]', returnForm);
+    const quantityInput = $('[data-return-quantity-input]', returnForm);
+    const itemsMapNode = $('[data-return-items-map]', returnForm);
+    let itemsMap = [];
+
+    if (itemsMapNode) {
+        try {
+            itemsMap = JSON.parse(itemsMapNode.textContent);
+        } catch {
+            itemsMap = [];
+        }
+    }
+
+    function syncReturnForm() {
+        const isExchange = typeSelect?.value === 'exchange';
+
+        if (sizeWrap) {
+            sizeWrap.classList.toggle('hidden', !isExchange);
+        }
+
+        if (sizeSelect) {
+            sizeSelect.required = isExchange;
+        }
+
+        const selectedItem = itemsMap.find((entry) => String(entry.id) === String(itemSelect?.value));
+
+        if (!selectedItem) {
+            return;
+        }
+
+        if (quantityInput) {
+            quantityInput.max = String(selectedItem.quantity ?? 1);
+
+            if (Number.parseInt(quantityInput.value, 10) > (selectedItem.quantity ?? 1)) {
+                quantityInput.value = String(selectedItem.quantity ?? 1);
+            }
+        }
+
+        if (sizeSelect && Array.isArray(selectedItem.replacement_sizes)) {
+            sizeSelect.replaceChildren();
+
+            selectedItem.replacement_sizes.forEach((opt) => {
+                const option = document.createElement('option');
+                option.value = opt.size;
+                option.disabled = (opt.stock ?? 0) <= 0;
+                option.textContent = (opt.stock ?? 0) <= 0 ? `${opt.size} (Habis)` : `${opt.size} (Stok ${opt.stock})`;
+                sizeSelect.append(option);
+            });
+        }
+    }
+
+    typeSelect?.addEventListener('change', syncReturnForm);
+    itemSelect?.addEventListener('change', syncReturnForm);
+}
+
+/* -------------------------------------------------------------------------- */
 /*  Limited Offer countdown timer                                             */
 /* -------------------------------------------------------------------------- */
 
@@ -1729,13 +1834,41 @@ $$('[data-stylehint-card]').forEach((card) => {
 /* -------------------------------------------------------------------------- */
 
 const siteHeader = $('[data-site-header]');
+const catalogStickySpacer = $('[data-catalog-sticky-spacer]');
+const catalogStickyBar = $('[data-catalog-sticky-bar]');
+const catalogStickyInner = $('[data-catalog-sticky-inner]');
 
 function updateHeaderState() {
     siteHeader?.classList.toggle('is-scrolled', window.scrollY > 12);
+
+    if (catalogStickySpacer && catalogStickyBar && siteHeader) {
+        const headerBottom = Math.round(siteHeader.getBoundingClientRect().bottom);
+        const spacerTop = catalogStickySpacer.getBoundingClientRect().top;
+        const shouldStick = spacerTop <= headerBottom;
+
+        if (shouldStick) {
+            catalogStickySpacer.style.height = `${catalogStickyBar.offsetHeight}px`;
+            catalogStickyBar.style.top = `${headerBottom}px`;
+        } else {
+            catalogStickySpacer.style.height = '';
+            catalogStickyBar.style.top = '';
+        }
+
+        catalogStickyBar.classList.toggle('is-stuck', shouldStick);
+
+        if (catalogStickyInner) {
+            catalogStickyInner.classList.toggle('mx-auto', shouldStick);
+            catalogStickyInner.classList.toggle('max-w-[1400px]', shouldStick);
+            catalogStickyInner.classList.toggle('px-4', shouldStick);
+            catalogStickyInner.classList.toggle('sm:px-6', shouldStick);
+            catalogStickyInner.classList.toggle('lg:px-10', shouldStick);
+        }
+    }
 }
 
 updateHeaderState();
 window.addEventListener('scroll', updateHeaderState, { passive: true });
+window.addEventListener('resize', updateHeaderState, { passive: true });
 
 const revealElements = $$('.reveal');
 
@@ -1826,3 +1959,255 @@ window.addEventListener(
 );
 window.addEventListener('resize', updateActiveNav);
 updateActiveNav();
+
+/* -------------------------------------------------------------------------- */
+/*  Outfit Finder (Padu Padan)                                                */
+/* -------------------------------------------------------------------------- */
+
+$$('[data-stylist-root]').forEach((root) => {
+    const endpoint = root.dataset.endpoint;
+    const cartEndpoint = root.dataset.cartEndpoint;
+    const csrf =
+        root.dataset.csrf ||
+        document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+        '';
+
+    const toggleBtn = $('[data-stylist-toggle]', root);
+    const closeBtn = $('[data-stylist-close]', root);
+    const drawer = $('[data-stylist-drawer]', root);
+    const messages = $('[data-stylist-messages]', root);
+    const form = $('[data-stylist-form]', root);
+    const input = $('[data-stylist-input]', root);
+    const submitBtn = $('[data-stylist-submit]', root);
+
+    const setDrawer = (open) => {
+        if (!drawer || !toggleBtn) return;
+        drawer.hidden = !open;
+        toggleBtn.setAttribute('aria-expanded', String(open));
+        if (open) {
+            window.setTimeout(() => input?.focus(), 50);
+        }
+    };
+
+    toggleBtn?.addEventListener('click', () => setDrawer(drawer?.hidden ?? true));
+    closeBtn?.addEventListener('click', () => setDrawer(false));
+
+    const appendUserBubble = (text) => {
+        if (!messages) return;
+        const wrap = document.createElement('div');
+        wrap.className = 'flex justify-end';
+        const bubble = document.createElement('div');
+        bubble.className =
+            'max-w-[85%] rounded-2xl rounded-br-sm bg-ink px-4 py-2.5 text-[13px] text-paper shadow-xs';
+        bubble.textContent = text;
+        wrap.appendChild(bubble);
+        messages.appendChild(wrap);
+        messages.scrollTop = messages.scrollHeight;
+    };
+
+    const appendAssistantResponse = (data) => {
+        if (!messages) return;
+        const card = document.createElement('div');
+        card.className =
+            'space-y-3 rounded-2xl border border-line bg-white p-3.5 text-ink shadow-xs';
+
+        if (Array.isArray(data.intent_tags) && data.intent_tags.length > 0) {
+            const tagsRow = document.createElement('div');
+            tagsRow.className = 'flex flex-wrap gap-1.5';
+            data.intent_tags.forEach((tag) => {
+                const badge = document.createElement('span');
+                badge.className =
+                    'rounded-full bg-ecru px-2.5 py-0.5 text-[10.5px] font-semibold text-ink';
+                badge.textContent = tag;
+                tagsRow.appendChild(badge);
+            });
+            card.appendChild(tagsRow);
+        }
+
+        const replyP = document.createElement('p');
+        replyP.className = 'text-[13px] leading-relaxed text-ink';
+        replyP.textContent = data.reply || '';
+        card.appendChild(replyP);
+
+        if (Array.isArray(data.products) && data.products.length > 0) {
+            const list = document.createElement('div');
+            list.className = 'space-y-2';
+
+            data.products.forEach((prod) => {
+                const row = document.createElement('div');
+                row.className =
+                    'flex items-center gap-3 rounded-xl border border-line bg-paper/60 p-2.5';
+
+                const img = document.createElement('img');
+                img.src = prod.image_url;
+                img.alt = prod.name;
+                img.className = 'h-14 w-11 shrink-0 rounded-lg bg-mist object-cover';
+                row.appendChild(img);
+
+                const info = document.createElement('div');
+                info.className = 'min-w-0 flex-1';
+
+                const titleLink = document.createElement('a');
+                titleLink.href = prod.url;
+                titleLink.className =
+                    'block truncate text-[12.5px] font-semibold text-ink hover:text-wine';
+                titleLink.textContent = prod.name;
+                info.appendChild(titleLink);
+
+                const meta = document.createElement('p');
+                meta.className = 'mt-0.5 text-[11px] text-stone';
+                meta.textContent = `${prod.color} · Ukuran ${prod.size} (${prod.size_source})`;
+                info.appendChild(meta);
+
+                const priceLine = document.createElement('p');
+                priceLine.className = 'mt-0.5 text-[12px] font-semibold text-wine tabular-nums';
+                priceLine.textContent = prod.price_formatted;
+                info.appendChild(priceLine);
+
+                row.appendChild(info);
+
+                if (cartEndpoint) {
+                    const addForm = document.createElement('form');
+                    addForm.method = 'POST';
+                    addForm.action = cartEndpoint;
+
+                    const fields = {
+                        _token: csrf,
+                        slug: prod.slug,
+                        sku: prod.sku,
+                        size: prod.size,
+                        quantity: '1',
+                    };
+
+                    Object.entries(fields).forEach(([k, v]) => {
+                        const hidden = document.createElement('input');
+                        hidden.type = 'hidden';
+                        hidden.name = k;
+                        hidden.value = v;
+                        addForm.appendChild(hidden);
+                    });
+
+                    const addBtn = document.createElement('button');
+                    addBtn.type = 'submit';
+                    addBtn.className =
+                        'shrink-0 rounded-full bg-ink px-3 py-1.5 text-[11px] font-semibold text-paper transition hover:bg-wine';
+                    addBtn.textContent = '+ Keranjang';
+                    addForm.appendChild(addBtn);
+
+                    row.appendChild(addForm);
+                }
+
+                list.appendChild(row);
+            });
+
+            card.appendChild(list);
+        }
+
+        if (Array.isArray(data.looks) && data.looks.length > 0) {
+            const lookBox = document.createElement('div');
+            lookBox.className = 'space-y-1.5 border-t border-line pt-2.5';
+
+            const lookHeading = document.createElement('p');
+            lookHeading.className =
+                'text-[10.5px] font-semibold uppercase tracking-label text-stone';
+            lookHeading.textContent = 'Inspirasi StyleHint Terkait';
+            lookBox.appendChild(lookHeading);
+
+            data.looks.forEach((look) => {
+                const lookLink = document.createElement('a');
+                lookLink.href = look.url;
+                lookLink.className =
+                    'flex items-center justify-between gap-2 rounded-xl bg-ecru/70 px-3 py-2 text-[12px] font-medium text-ink transition hover:bg-ecru';
+
+                const left = document.createElement('span');
+                left.className = 'truncate';
+                left.textContent = `${look.title} (${look.item_count} item · ${look.total_price_formatted})`;
+
+                const right = document.createElement('span');
+                right.className = 'shrink-0 font-semibold text-wine';
+                right.textContent = 'Lihat ↗';
+
+                lookLink.appendChild(left);
+                lookLink.appendChild(right);
+                lookBox.appendChild(lookLink);
+            });
+
+            card.appendChild(lookBox);
+        }
+
+        if (Array.isArray(data.quick_prompts) && data.quick_prompts.length > 0) {
+            const promptRow = document.createElement('div');
+            promptRow.className = 'flex flex-wrap gap-1.5 pt-1';
+            data.quick_prompts.forEach((qp) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.stylistPrompt = qp;
+                btn.className =
+                    'rounded-full border border-line bg-paper px-2.5 py-1 text-[11px] font-medium text-ink transition hover:border-ink';
+                btn.textContent = qp;
+                promptRow.appendChild(btn);
+            });
+            card.appendChild(promptRow);
+        }
+
+        messages.appendChild(card);
+        messages.scrollTop = messages.scrollHeight;
+    };
+
+    const sendPrompt = async (promptText) => {
+        const clean = (promptText || '').trim();
+        if (!clean || !endpoint) return;
+
+        appendUserBubble(clean);
+        if (input) input.value = '';
+        if (submitBtn) submitBtn.disabled = true;
+
+        try {
+            const res = await fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-CSRF-TOKEN': csrf,
+                },
+                body: JSON.stringify({ prompt: clean }),
+            });
+
+            const payload = await res.json();
+            if (!res.ok) {
+                appendAssistantResponse({
+                    reply:
+                        payload.message ||
+                        'Maaf, pertanyaan belum bisa diproses. Coba kalimat lain ya.',
+                    products: [],
+                    looks: [],
+                });
+            } else {
+                appendAssistantResponse(payload);
+            }
+        } catch {
+            appendAssistantResponse({
+                reply: 'Koneksi terganggu. Silakan coba lagi beberapa saat.',
+                products: [],
+                looks: [],
+            });
+        } finally {
+            if (submitBtn) submitBtn.disabled = false;
+        }
+    };
+
+    form?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        sendPrompt(input?.value || '');
+    });
+
+    root.addEventListener('click', (e) => {
+        const target = e.target.closest('[data-stylist-prompt]');
+        if (!target) return;
+        sendPrompt(target.getAttribute('data-stylist-prompt') || '');
+    });
+});
+
+bootLookbookStudios();
+bootCartDrawer();
+bootCatalogPolish();

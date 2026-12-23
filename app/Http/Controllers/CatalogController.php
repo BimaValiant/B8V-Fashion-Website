@@ -4,10 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Support\Catalog;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\View\View;
 
 class CatalogController extends Controller
 {
+    public const PER_PAGE = 24;
+
     public function __invoke(Request $request): View
     {
         $query = $request->query('q', '');
@@ -21,8 +24,25 @@ class CatalogController extends Controller
             'urutkan' => $this->option($request->query('urutkan'), array_keys(Catalog::sortOptions()), 'rekomendasi'),
         ];
 
+        $matchingProducts = Catalog::filter($filters);
+        $totalMatching = count($matchingProducts);
+        $page = max(1, (int) $request->query('page', 1));
+
+        $paginator = new LengthAwarePaginator(
+            items: array_slice($matchingProducts, ($page - 1) * self::PER_PAGE, self::PER_PAGE),
+            total: $totalMatching,
+            perPage: self::PER_PAGE,
+            currentPage: $page,
+            options: [
+                'path' => $request->url(),
+                'query' => $request->query(),
+            ],
+        );
+
         return view('storefront.catalog', [
-            'products' => Catalog::filter($filters),
+            'products' => $paginator->items(),
+            'paginator' => $paginator,
+            'totalMatching' => $totalMatching,
             'totalProducts' => count(Catalog::products()),
             'filters' => $filters,
             'categories' => Catalog::filters(),

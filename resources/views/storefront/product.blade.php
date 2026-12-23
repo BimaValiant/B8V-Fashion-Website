@@ -70,7 +70,7 @@
         <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-[12px] text-stone">
             <a href="{{ route('home') }}" class="transition-colors hover:text-ink">Beranda</a>
             <span aria-hidden="true">/</span>
-            <a href="{{ route('home', ['kategori' => $product['category']]) }}#baru" class="transition-colors hover:text-ink">{{ $product['category_label'] }}</a>
+            <a href="{{ route('catalog.index', ['kategori' => $product['category']]) }}" class="transition-colors hover:text-ink">{{ $product['category_label'] }}</a>
             <span aria-hidden="true">/</span>
             <span class="text-ink" aria-current="page">{{ $product['name'] }}</span>
         </nav>
@@ -98,7 +98,7 @@
                                     aria-label="Foto {{ $index + 1 }} dari {{ count($activeGallery) }}: {{ $shot['label'] }}"
                                     aria-pressed="{{ $index === $activeShotIndex ? 'true' : 'false' }}"
                                     title="{{ $shot['label'] }}"
-                                    class="gallery-thumb relative aspect-[4/5] overflow-hidden rounded-xl bg-mist transition {{ $index === $activeShotIndex ? 'is-active' : '' }}"
+                                    class="gallery-thumb relative aspect-[4/5] overflow-hidden rounded-md bg-mist transition {{ $index === $activeShotIndex ? 'is-active' : '' }}"
                                 >
                                     <img
                                         src="{{ $shot['image_url'] }}"
@@ -117,7 +117,7 @@
                     @endif
 
                     {{-- Main Photo Stage --}}
-                    <div class="product-media group relative order-1 overflow-hidden rounded-2xl bg-mist lg:order-2">
+                    <div class="product-media group relative order-1 overflow-hidden rounded-lg bg-mist lg:order-2">
                         <img
                             src="{{ $activeShot['image_url'] }}"
                             alt="{{ $product['name'] }} warna {{ $activeVariant['color'] }} — {{ $activeShot['label'] }}"
@@ -130,19 +130,19 @@
                         >
 
                         @if ($product['badge'])
-                            <span class="pointer-events-none absolute left-4 top-4 z-10 rounded-full px-3 py-1.5 text-[10px] font-semibold uppercase tracking-label tabular-nums {{ $badgeClasses }}">
+                            <span class="pointer-events-none absolute left-3.5 top-3.5 z-10 rounded-sm px-2.5 py-1 text-[10px] font-semibold uppercase tracking-label tabular-nums {{ $badgeClasses }}">
                                 {{ $product['badge'] }}
                             </span>
                         @endif
 
-                        <x-wishlist-button :slug="$product['slug']" :name="$product['name']" :large="true" class="absolute right-4 top-4 z-10" />
+                        <x-wishlist-button :slug="$product['slug']" :name="$product['name']" :large="true" class="absolute right-3.5 top-3.5 z-10" />
 
                         @if (count($activeGallery) > 1)
                             <button
                                 type="button"
                                 data-gallery-prev
                                 aria-label="Foto sebelumnya"
-                                class="absolute left-3 top-1/2 z-10 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-line/70 bg-paper/90 text-ink shadow-sm backdrop-blur transition hover:bg-paper lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100"
+                                class="absolute left-3 top-1/2 z-10 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-line/80 bg-paper/95 text-ink transition hover:bg-paper lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100"
                             >
                                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                                     <path d="m15 18-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
@@ -153,7 +153,7 @@
                                 type="button"
                                 data-gallery-next
                                 aria-label="Foto berikutnya"
-                                class="absolute right-3 top-1/2 z-10 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-line/70 bg-paper/90 text-ink shadow-sm backdrop-blur transition hover:bg-paper lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100"
+                                class="absolute right-3 top-1/2 z-10 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-line/80 bg-paper/95 text-ink transition hover:bg-paper lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100"
                             >
                                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                                     <path d="m9 6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
@@ -162,7 +162,7 @@
                         @endif
 
                         <div class="absolute inset-x-3 bottom-3 z-10 flex items-center justify-between gap-2">
-                            <span class="inline-flex items-center gap-1.5 rounded-full bg-ink/70 px-3 py-1.5 text-[11px] font-medium text-paper backdrop-blur tabular-nums">
+                            <span class="inline-flex items-center gap-1.5 rounded-sm bg-ink/80 px-2.5 py-1 text-[11px] font-medium text-paper tabular-nums">
                                 <span data-gallery-counter>{{ $activeShotIndex + 1 }} / {{ count($activeGallery) }}</span>
                                 <span aria-hidden="true">·</span>
                                 <span data-gallery-angle-label>{{ $activeShot['label'] }}</span>
@@ -175,7 +175,7 @@
                                 aria-expanded="false"
                                 aria-controls="product-gallery-lightbox"
                                 aria-label="Perbesar foto produk"
-                                class="inline-flex items-center gap-1.5 rounded-full border border-line/70 bg-paper/90 px-3 py-1.5 text-[11px] font-semibold text-ink shadow-sm backdrop-blur transition hover:bg-paper"
+                                class="inline-flex items-center gap-1.5 rounded-sm border border-line/80 bg-paper/95 px-2.5 py-1 text-[11px] font-semibold text-ink transition hover:bg-paper"
                             >
                                 <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                                     <circle cx="11" cy="11" r="6.5" />
@@ -195,7 +195,7 @@
 
                     <div
                         data-model-info
-                        class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-white px-4 py-3"
+                        class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-white px-4 py-3"
                     >
                         <div class="flex items-center gap-2.5 text-[12.5px]">
                             <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ecru text-ink" aria-hidden="true">
@@ -279,7 +279,7 @@
                         <span class="text-[14px] text-stone line-through tabular-nums">
                             {{ Catalog::rupiah($product['compare_price']) }}
                         </span>
-                        <span class="rounded-full bg-wine/10 px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-label text-wine tabular-nums">
+                        <span class="rounded-sm bg-wine/10 px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-label text-wine tabular-nums">
                             Hemat {{ Catalog::rupiah($product['compare_price'] - $product['price']) }}
                         </span>
                     @endif
@@ -315,7 +315,7 @@
                     {{ $product['description'] }}
                 </p>
 
-                <form action="{{ route('cart.add') }}" method="POST" class="mt-8 border-t border-line pt-7">
+                <form action="{{ route('cart.add') }}" method="POST" data-ajax-cart-form class="mt-8 border-t border-line pt-7">
                     @csrf
                     <input type="hidden" name="slug" value="{{ $product['slug'] }}">
                     <input type="hidden" name="sku" value="{{ $activeVariant['sku'] }}" data-sku-input>
@@ -360,7 +360,7 @@
                                     aria-haspopup="dialog"
                                     aria-expanded="false"
                                     aria-controls="mysize-assist-modal"
-                                    class="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1 text-[11.5px] font-semibold text-ink transition duration-200 hover:border-ink"
+                                    class="inline-flex items-center gap-1.5 rounded-md border border-line bg-white px-3 py-1 text-[11.5px] font-semibold text-ink transition duration-200 hover:border-ink"
                                 >
                                     <svg class="h-3.5 w-3.5 text-wine" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                                         <path d="M3 8.5 8.5 3 21 15.5 15.5 21 3 8.5Z" stroke-linejoin="round" />
@@ -416,7 +416,7 @@
                             <div
                                 data-mysize-banner
                                 @class([
-                                    'mt-3.5 rounded-2xl border border-wine/20 bg-ecru/55 px-4 py-3',
+                                    'mt-3.5 rounded-lg border border-wine/20 bg-ecru/55 px-4 py-3',
                                     'hidden' => $mySizeRecommendation === null,
                                 ])
                                 @if ($mySizeRecommendation === null) hidden @endif
@@ -424,7 +424,7 @@
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <div class="flex items-center gap-2.5">
                                         <span
-                                            class="inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-wine px-2.5 text-[12px] font-semibold text-paper tabular-nums"
+                                            class="inline-flex h-7 min-w-7 items-center justify-center rounded-md bg-wine px-2.5 text-[12px] font-semibold text-paper tabular-nums"
                                             data-mysize-banner-size
                                         >
                                             {{ $mySizeRecommendation['size'] ?? '' }}
@@ -527,22 +527,20 @@
                     Gratis ongkir untuk pembelian di atas {{ Catalog::rupiah(Catalog::FREE_SHIPPING_THRESHOLD) }}.
                 </p>
 
-                <div class="mt-8 rounded-2xl border border-line bg-white p-5">
+                <div class="mt-8 border-t border-line pt-6">
                     <h2 class="font-sans text-[10.5px] font-semibold uppercase tracking-label text-stone">Detail produk</h2>
-                    <ul class="mt-3.5 space-y-2.5">
+                    <ul class="mt-3 space-y-2">
                         @foreach ($product['details'] as $detail)
                             <li class="flex items-start gap-2.5 text-[13.5px] leading-relaxed text-ink">
-                                <svg class="mt-1 h-3.5 w-3.5 shrink-0 text-wine" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
-                                    <path d="m5 12 4.5 4.5L19 7" stroke-linecap="round" stroke-linejoin="round" />
-                                </svg>
-                                {{ $detail }}
+                                <span class="mt-2 h-1 w-1 shrink-0 rounded-full bg-stone" aria-hidden="true"></span>
+                                <span>{{ $detail }}</span>
                             </li>
                         @endforeach
                     </ul>
                 </div>
 
                 @if (! empty($product['size_chart']))
-                    <div class="mt-5 overflow-hidden rounded-2xl border border-line bg-white">
+                    <div class="mt-5 overflow-hidden rounded-lg border border-line bg-white">
                         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-4">
                             <h2 class="font-sans text-[10.5px] font-semibold uppercase tracking-label text-stone">Panduan ukuran</h2>
                             @if ($mySizeScope !== null)
@@ -618,10 +616,10 @@
     @if (count($relatedProducts))
         <section class="border-t border-line/70 bg-white py-14 sm:py-20" aria-labelledby="related-heading">
             <div class="site-container">
-                <div class="text-center">
-                    <p class="eyebrow justify-center">Lengkapi gaya</p>
-                    <h2 id="related-heading" class="mt-2.5 font-display text-[1.9rem] leading-[1] tracking-[-0.03em] text-ink sm:text-[2.4rem]">
-                        Kamu mungkin juga suka.
+                <div>
+                    <p class="eyebrow">Lengkapi Gaya</p>
+                    <h2 id="related-heading" class="mt-2 font-display text-[1.75rem] leading-[1.05] tracking-[-0.025em] text-ink sm:text-[2.25rem]">
+                        Produk Lainnya
                     </h2>
                 </div>
 
@@ -633,4 +631,25 @@
             </div>
         </section>
     @endif
+
+    {{-- Sticky Mobile Buy Bar --}}
+    <div
+        data-product-sticky-bar
+        class="pointer-events-none fixed inset-x-0 bottom-0 z-30 translate-y-full border-t border-line bg-paper/95 px-4 py-3 backdrop-blur-sm transition duration-300 ease-out lg:hidden"
+        aria-hidden="true"
+    >
+        <div class="mx-auto flex max-w-lg items-center justify-between gap-3">
+            <div class="min-w-0">
+                <p class="truncate text-[13px] font-semibold text-ink">{{ $product['name'] }}</p>
+                <p class="text-[12.5px] font-semibold text-wine tabular-nums">{{ Catalog::rupiah($product['price']) }}</p>
+            </div>
+            <button
+                type="button"
+                data-sticky-add-trigger
+                class="btn-dark min-h-10 shrink-0 px-5 py-2 text-[12.5px]"
+            >
+                Tambah ke Keranjang
+            </button>
+        </div>
+    </div>
 @endsection
