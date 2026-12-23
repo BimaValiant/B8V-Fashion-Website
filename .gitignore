@@ -1,0 +1,60 @@
+*.log
+.DS_Store
+Thumbs.db
+
+# Environment & secrets (jangan pernah di-push)
+.env
+.env.*
+!.env.example
+/auth.json
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Database lokal, dump, dan data pelanggan/admin
+*.sqlite
+*.sqlite3
+*.db
+*.sql
+*.dump
+/database/*.sqlite*
+
+# Dependensi & hasil build
+/node_modules
+/public/build
+/public/fonts-manifest.dev.json
+/public/hot
+/public/storage
+/public/uploads
+/vendor
+
+# File runtime & upload pengguna
+/storage/*.key
+/storage/app/private/*
+!/storage/app/private/.gitignore
+/storage/app/public/*
+!/storage/app/public/.gitignore
+/storage/pail
+
+# Konfigurasi lokal editor & tooling
+/.claude/
+/.codex
+/.cursor/
+/.idea
+/.mcp.json
+/.nova
+/.vscode
+/.zed
+.phpactor.json
+.phpunit.result.cache
+/.phpunit.cache
+_ide_helper.php
+
+# Backup & file sementara
+*.bak
+*.backup
+*.tmp
+*.swp
+Homestead.json
+Homestead.yaml
