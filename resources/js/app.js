@@ -589,6 +589,16 @@ if (productDetail) {
     const galleryCounter = $('[data-gallery-counter]', productDetail);
     const galleryAngleLabel = $('[data-gallery-angle-label]', productDetail);
     const galleryCaption = $('[data-gallery-caption]', productDetail);
+    const stage3d = $('[data-product-3d-stage]', productDetail);
+    const card3d = $('[data-product-3d-card]', productDetail);
+    const toggle3dBtn = $('[data-gallery-3d-toggle]', productDetail);
+    const badge3d = $('[data-gallery-3d-badge]', productDetail);
+    const deg3dLabel = $('[data-gallery-3d-deg]', productDetail);
+    const hud3d = $('[data-gallery-3d-hud]', productDetail);
+    const range3d = $('[data-gallery-3d-range]', productDetail);
+    const spin3dBtn = $('[data-gallery-3d-spin]', productDetail);
+    const spin3dLabel = $('[data-gallery-3d-spin-label]', productDetail);
+    const reset3dBtn = $('[data-gallery-3d-reset]', productDetail);
 
     const lightboxImage = $('[data-lightbox-image]', galleryLightbox ?? document);
     const lightboxCounter = $('[data-lightbox-counter]', galleryLightbox ?? document);
@@ -631,6 +641,137 @@ if (productDetail) {
     let currentSku = skuInput?.value ?? '';
     let currentColor = colorLabel?.textContent?.trim() ?? '';
     let currentAngleIndex = Number.parseInt(galleryRoot?.dataset.activeIndex ?? '0', 10) || 0;
+    let is3dMode = false;
+    let is3dSpinning = false;
+    let rotation3dY = 0;
+    let tilt3dX = 0;
+    let spinRafId = null;
+
+    function triggerCardFlip3d() {
+        if (!card3d || prefersReducedMotion || is3dMode) {
+            return;
+        }
+
+        card3d.classList.remove('is-flipping');
+        void card3d.offsetWidth;
+        card3d.classList.add('is-flipping');
+    }
+
+    function apply3dTransform() {
+        if (!card3d) return;
+
+        if (!is3dMode) {
+            card3d.style.setProperty('--p3d-rx', '0deg');
+            card3d.style.setProperty('--p3d-ry', '0deg');
+            card3d.style.setProperty('--p3d-tz', '0px');
+            return;
+        }
+
+        // Keep the front image legible while rotating smoothly ±42deg visually across full 360° scrub
+        const visualYaw = Math.sin((rotation3dY * Math.PI) / 180) * 32 + (rotation3dY / 180) * 14;
+        card3d.style.setProperty('--p3d-rx', `${tilt3dX.toFixed(2)}deg`);
+        card3d.style.setProperty('--p3d-ry', `${visualYaw.toFixed(2)}deg`);
+        card3d.style.setProperty('--p3d-tz', '24px');
+
+        const glintX = 50 + (visualYaw / 46) * 35;
+        const glintY = 42 - (tilt3dX / 15) * 28;
+        card3d.style.setProperty('--p3d-gx', `${glintX.toFixed(1)}%`);
+        card3d.style.setProperty('--p3d-gy', `${glintY.toFixed(1)}%`);
+
+        const normalizedDeg = Math.round(rotation3dY);
+        if (deg3dLabel) {
+            deg3dLabel.textContent = `${normalizedDeg}°`;
+        }
+        if (range3d && document.activeElement !== range3d) {
+            range3d.value = String(normalizedDeg);
+        }
+    }
+
+    function syncShotFrom3dRotation(deg) {
+        const shots = activeGalleryList();
+        if (shots.length <= 1) return;
+
+        const positive = ((deg % 360) + 360) % 360;
+        const sector = Math.floor((positive / 360) * shots.length) % shots.length;
+        if (sector !== currentAngleIndex) {
+            currentAngleIndex = sector;
+            syncGalleryView({ animate: true, flip3d: false });
+        }
+    }
+
+    function set3dRotation(deg, { syncShot = true } = {}) {
+        rotation3dY = Math.max(-180, Math.min(180, deg));
+        apply3dTransform();
+        if (syncShot) {
+            syncShotFrom3dRotation(rotation3dY);
+        }
+    }
+
+    function stop3dSpin() {
+        is3dSpinning = false;
+        if (spinRafId !== null) {
+            window.cancelAnimationFrame(spinRafId);
+            spinRafId = null;
+        }
+        spin3dBtn?.setAttribute('aria-pressed', 'false');
+        spin3dBtn?.classList.remove('bg-ink', 'text-paper', 'border-ink');
+        if (spin3dLabel) {
+            spin3dLabel.textContent = 'Putar Otomatis';
+        }
+    }
+
+    function start3dSpin() {
+        if (prefersReducedMotion || !is3dMode) return;
+        is3dSpinning = true;
+        spin3dBtn?.setAttribute('aria-pressed', 'true');
+        spin3dBtn?.classList.add('bg-ink', 'text-paper', 'border-ink');
+        if (spin3dLabel) {
+            spin3dLabel.textContent = 'Jeda Putar';
+        }
+
+        let lastTs = performance.now();
+        const step = (now) => {
+            if (!is3dSpinning || !is3dMode) return;
+            const dt = Math.min(50, now - lastTs);
+            lastTs = now;
+            let next = rotation3dY + dt * 0.065;
+            if (next > 180) next -= 360;
+            tilt3dX = Math.sin((next * Math.PI) / 180) * 6;
+            set3dRotation(next, { syncShot: true });
+            spinRafId = window.requestAnimationFrame(step);
+        };
+        spinRafId = window.requestAnimationFrame(step);
+    }
+
+    function set3dMode(active) {
+        is3dMode = active;
+        if (!active) {
+            stop3dSpin();
+            rotation3dY = 0;
+            tilt3dX = 0;
+        }
+
+        stage3d?.classList.toggle('is-3d-active', active);
+        toggle3dBtn?.setAttribute('aria-pressed', String(active));
+        toggle3dBtn?.classList.toggle('bg-ink', active);
+        toggle3dBtn?.classList.toggle('text-paper', active);
+        toggle3dBtn?.classList.toggle('border-ink', active);
+        toggle3dBtn?.classList.toggle('bg-paper/95', !active);
+        toggle3dBtn?.classList.toggle('text-ink', !active);
+
+        if (badge3d) {
+            badge3d.hidden = !active;
+            badge3d.classList.toggle('hidden', !active);
+            badge3d.classList.toggle('inline-flex', active);
+        }
+
+        if (hud3d) {
+            hud3d.hidden = !active;
+            hud3d.classList.toggle('hidden', !active);
+        }
+
+        apply3dTransform();
+    }
 
     function currentSelectedSize() {
         return sizeRadios.find((radio) => radio.checked)?.value ?? null;
@@ -761,7 +902,7 @@ if (productDetail) {
         imgElement.style.transform = `scale(${shot.scale ?? 1})`;
     }
 
-    function syncGalleryView({ animate = true } = {}) {
+    function syncGalleryView({ animate = true, flip3d = false } = {}) {
         const shots = activeGalleryList();
 
         if (!shots.length) {
@@ -783,6 +924,9 @@ if (productDetail) {
 
             if (animate) {
                 restartSwatchAnimation(image);
+            }
+            if (flip3d) {
+                triggerCardFlip3d();
             }
         }
 
@@ -849,23 +993,114 @@ if (productDetail) {
     galleryThumbs.forEach((thumb) => {
         thumb.addEventListener('click', () => {
             currentAngleIndex = Number.parseInt(thumb.dataset.galleryThumb ?? '0', 10) || 0;
-            syncGalleryView();
+            if (is3dMode) {
+                const shotsCount = Math.max(1, activeGalleryList().length);
+                const targetDeg = Math.round((currentAngleIndex / shotsCount) * 360) - (currentAngleIndex >= shotsCount / 2 ? 360 : 0);
+                set3dRotation(targetDeg, { syncShot: false });
+            }
+            syncGalleryView({ animate: true, flip3d: true });
         });
     });
 
     $$('[data-gallery-prev]', document).forEach((button) => {
         button.addEventListener('click', () => {
             currentAngleIndex -= 1;
-            syncGalleryView();
+            syncGalleryView({ animate: true, flip3d: true });
         });
     });
 
     $$('[data-gallery-next]', document).forEach((button) => {
         button.addEventListener('click', () => {
             currentAngleIndex += 1;
-            syncGalleryView();
+            syncGalleryView({ animate: true, flip3d: true });
         });
     });
+
+    toggle3dBtn?.addEventListener('click', () => {
+        set3dMode(!is3dMode);
+    });
+
+    spin3dBtn?.addEventListener('click', () => {
+        if (is3dSpinning) {
+            stop3dSpin();
+        } else {
+            start3dSpin();
+        }
+    });
+
+    reset3dBtn?.addEventListener('click', () => {
+        stop3dSpin();
+        tilt3dX = 0;
+        currentAngleIndex = 0;
+        set3dRotation(0, { syncShot: false });
+        syncGalleryView({ animate: true, flip3d: false });
+    });
+
+    range3d?.addEventListener('input', () => {
+        stop3dSpin();
+        set3dRotation(Number(range3d.value || 0), { syncShot: true });
+    });
+
+    if (stage3d) {
+        let dragPointerId = null;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let dragStartRot = 0;
+        let dragStartTilt = 0;
+
+        stage3d.addEventListener('pointerdown', (e) => {
+            if (!is3dMode || e.target.closest('button, a, input')) return;
+            stop3dSpin();
+            dragPointerId = e.pointerId;
+            dragStartX = e.clientX;
+            dragStartY = e.clientY;
+            dragStartRot = rotation3dY;
+            dragStartTilt = tilt3dX;
+            stage3d.classList.add('is-3d-dragging');
+            stage3d.setPointerCapture?.(e.pointerId);
+        });
+
+        stage3d.addEventListener('pointermove', (e) => {
+            if (!is3dMode) return;
+
+            if (dragPointerId === e.pointerId) {
+                const dx = e.clientX - dragStartX;
+                const dy = e.clientY - dragStartY;
+                tilt3dX = Math.max(-14, Math.min(14, dragStartTilt - dy * 0.14));
+                set3dRotation(dragStartRot + dx * 0.7, { syncShot: true });
+                return;
+            }
+
+            if (e.pointerType === 'mouse' && !is3dSpinning) {
+                const rect = stage3d.getBoundingClientRect();
+                if (!rect.width || !rect.height) return;
+                const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+                tilt3dX = Math.max(-12, Math.min(12, -ny * 10));
+                if (card3d) {
+                    const baseYaw = Math.sin((rotation3dY * Math.PI) / 180) * 32 + (rotation3dY / 180) * 14;
+                    card3d.style.setProperty('--p3d-rx', `${tilt3dX.toFixed(2)}deg`);
+                    card3d.style.setProperty('--p3d-ry', `${(baseYaw + nx * 12).toFixed(2)}deg`);
+                    card3d.style.setProperty('--p3d-gx', `${(50 + nx * 32).toFixed(1)}%`);
+                    card3d.style.setProperty('--p3d-gy', `${(42 + ny * 26).toFixed(1)}%`);
+                }
+            }
+        });
+
+        const end3dDrag = (e) => {
+            if (dragPointerId !== e.pointerId) return;
+            dragPointerId = null;
+            stage3d.classList.remove('is-3d-dragging');
+        };
+
+        stage3d.addEventListener('pointerup', end3dDrag);
+        stage3d.addEventListener('pointercancel', end3dDrag);
+        stage3d.addEventListener('pointerleave', () => {
+            if (!is3dMode || dragPointerId !== null || is3dSpinning) return;
+            tilt3dX = 0;
+            apply3dTransform();
+        });
+    }
 
     galleryZoomOpenButton?.addEventListener('click', () => setGalleryLightbox(true));
 
@@ -914,11 +1149,12 @@ if (productDetail) {
         currentColor = color;
 
         if (activeGalleryList().length > 0) {
-            syncGalleryView();
+            syncGalleryView({ animate: true, flip3d: true });
         } else if (image && imageSrc) {
             image.src = imageSrc;
             image.alt = `${productName} warna ${color}`;
             restartSwatchAnimation(image);
+            triggerCardFlip3d();
         }
 
         if (eyebrow) {
@@ -1630,6 +1866,79 @@ function formatRupiah(amount) {
     return `Rp ${rupiahFormatter.format(Math.max(0, Math.round(amount)))}`;
 }
 
+$$('[data-stylehint-filter-bar]').forEach((bar) => {
+    const slider = $('[data-stylehint-filter-slider]', bar);
+    const tabs = $$('[data-stylehint-filter-tab]', bar);
+    const activeTab = tabs.find((tab) => tab.classList.contains('is-active')) ?? tabs[0];
+
+    if (!slider || !activeTab) {
+        return;
+    }
+
+    function moveSliderTo(target) {
+        if (!target || target.offsetWidth === 0) {
+            return;
+        }
+
+        slider.style.width = `${target.offsetWidth}px`;
+        slider.style.height = `${target.offsetHeight}px`;
+        slider.style.transform = `translate3d(${target.offsetLeft}px, ${target.offsetTop}px, 0)`;
+        slider.style.opacity = '1';
+
+        tabs.forEach((tab) => {
+            tab.classList.remove('bg-ink');
+            const isTarget = tab === target;
+            tab.classList.toggle('text-paper', isTarget);
+            tab.classList.toggle('text-stone', !isTarget);
+            tab.classList.toggle('hover:text-ink', false);
+        });
+    }
+
+    moveSliderTo(activeTab);
+
+    tabs.forEach((tab) => {
+        tab.addEventListener('mouseenter', () => moveSliderTo(tab));
+        tab.addEventListener('focus', () => moveSliderTo(tab));
+    });
+
+    bar.addEventListener('mouseleave', () => moveSliderTo(activeTab));
+    window.addEventListener('resize', () => moveSliderTo(activeTab), { passive: true });
+});
+
+$$('[data-stylehint-look-card]').forEach((card) => {
+    const pins = $$('[data-stylehint-index-pin]', card);
+    const items = $$('[data-stylehint-index-item]', card);
+    const preview = $('[data-stylehint-index-preview]', card);
+    const previewNum = preview ? $('[data-preview-num]', preview) : null;
+    const previewText = preview ? $('[data-preview-text]', preview) : null;
+    const previewPrice = preview ? $('[data-preview-price]', preview) : null;
+
+    function syncPreview(activeIndex) {
+        pins.forEach((pin, idx) => {
+            pin.classList.toggle('is-active', idx === activeIndex);
+        });
+        items.forEach((item, idx) => {
+            item.classList.toggle('is-active', idx === activeIndex);
+        });
+
+        const activePin = pins[activeIndex];
+        if (activePin && preview) {
+            if (previewNum) previewNum.textContent = String(activeIndex + 1);
+            if (previewText) previewText.textContent = activePin.dataset.pinName ?? '';
+            if (previewPrice) previewPrice.textContent = activePin.dataset.pinPrice ?? '';
+        }
+    }
+
+    pins.forEach((pin, idx) => {
+        pin.addEventListener('mouseenter', () => syncPreview(idx));
+        pin.addEventListener('focus', () => syncPreview(idx));
+    });
+
+    items.forEach((item, idx) => {
+        item.addEventListener('mouseenter', () => syncPreview(idx));
+    });
+});
+
 $$('[data-product-stylehint]').forEach((section) => {
     const tabs = $$('[data-stylehint-tab]', section);
     const panels = $$('[data-stylehint-panel]', section);
@@ -1648,6 +1957,12 @@ $$('[data-product-stylehint]').forEach((section) => {
                 const isMatch = panel.dataset.stylehintPanel === targetIndex;
                 panel.classList.toggle('hidden', !isMatch);
                 panel.hidden = !isMatch;
+
+                if (isMatch && !prefersReducedMotion) {
+                    panel.classList.remove('stylehint-panel-enter');
+                    void panel.offsetWidth;
+                    panel.classList.add('stylehint-panel-enter');
+                }
             });
         });
     });
@@ -1669,6 +1984,7 @@ $$('[data-stylehint-card]').forEach((card) => {
     const submitLabel = $('[data-stylehint-submit-label]', card);
     const totalItems = Number.parseInt(card.dataset.totalItems ?? String(itemRows.length), 10) || itemRows.length;
     const freeShippingThreshold = Number.parseInt(card.dataset.freeShipping ?? '300000', 10) || 300000;
+    let lastActivePinIndex = 0;
 
     function highlightTaggedItem(activeIndex) {
         pins.forEach((pin, index) => {
@@ -1696,6 +2012,14 @@ $$('[data-stylehint-card]').forEach((card) => {
                 if (popoverPrice) {
                     popoverPrice.textContent = pin.dataset.pinPrice ?? '';
                 }
+
+                if (popoverLink && activeIndex !== lastActivePinIndex && !prefersReducedMotion) {
+                    popoverLink.classList.remove('is-swapping');
+                    void popoverLink.offsetWidth;
+                    popoverLink.classList.add('is-swapping');
+                }
+
+                lastActivePinIndex = activeIndex;
             }
         });
 
@@ -1723,7 +2047,13 @@ $$('[data-stylehint-card]').forEach((card) => {
         }
 
         if (totalPriceNode) {
-            totalPriceNode.textContent = formatRupiah(bundleTotal);
+            const formatted = formatRupiah(bundleTotal);
+            if (totalPriceNode.textContent.trim() !== formatted && !prefersReducedMotion) {
+                totalPriceNode.classList.remove('is-updating');
+                void totalPriceNode.offsetWidth;
+                totalPriceNode.classList.add('is-updating');
+            }
+            totalPriceNode.textContent = formatted;
         }
 
         if (shippingBadge) {
@@ -1774,6 +2104,12 @@ $$('[data-stylehint-card]').forEach((card) => {
         skuSelect?.addEventListener('change', () => {
             const sku = skuSelect.value;
             const variantInfo = variantMap[sku];
+            const colorDot = $('[data-stylehint-color-dot]', row);
+            const selectedOption = skuSelect.selectedOptions[0];
+
+            if (colorDot && selectedOption?.dataset.hex) {
+                colorDot.style.backgroundColor = selectedOption.dataset.hex;
+            }
 
             if (!variantInfo) {
                 return;

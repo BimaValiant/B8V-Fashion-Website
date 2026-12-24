@@ -8,26 +8,26 @@
     data-look-slug="{{ $look['slug'] }}"
     data-total-items="{{ $look['item_count'] }}"
     data-free-shipping="{{ $freeShippingThreshold }}"
-    class="grid overflow-hidden rounded-lg border border-line bg-white lg:grid-cols-12"
+    class="grid overflow-hidden rounded-2xl border border-line/85 bg-white shadow-[0_24px_60px_-32px_rgba(20,19,18,0.18)] lg:grid-cols-12"
 >
     {{-- Left: OOTD Photo with Interactive Hotspot Pins --}}
-    <div class="relative aspect-[4/5] w-full overflow-hidden bg-ecru lg:col-span-5 lg:aspect-auto lg:h-full lg:min-h-[560px]">
+    <div class="group/photo relative aspect-[4/5] w-full overflow-hidden bg-ecru lg:col-span-5 lg:aspect-auto lg:h-full lg:min-h-[580px]">
         <img
             src="{{ $look['image_url'] }}"
             alt="Inspirasi OOTD {{ $look['title'] }} — B&V"
             width="900"
             height="1125"
             loading="lazy"
-            class="h-full w-full object-cover {{ $look['image_position'] }}"
+            class="h-full w-full object-cover {{ $look['image_position'] }} transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/photo:scale-[1.03]"
         >
-        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-ink/25" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-ink/25" aria-hidden="true"></div>
 
         <div class="absolute left-4 right-4 top-4 flex flex-wrap items-center justify-between gap-2">
-            <span class="inline-flex items-center gap-1.5 rounded-sm bg-ink/80 px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-label text-paper">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-ink/75 px-3 py-1 text-[10.5px] font-semibold uppercase tracking-label text-paper backdrop-blur-md">
                 {{ $look['eyebrow'] }} · {{ $look['category_label'] }}
             </span>
 
-            <span class="inline-flex items-center rounded-sm bg-paper/95 px-2.5 py-1 text-[11px] font-medium text-ink">
+            <span class="inline-flex items-center rounded-full bg-paper/90 px-3 py-1 text-[11px] font-medium text-ink shadow-xs backdrop-blur-md">
                 {{ $look['stylist_name'] }} · {{ $look['model_height'] }}
             </span>
         </div>
@@ -57,7 +57,7 @@
             <a
                 href="{{ route('products.show', ['slug' => $firstItem['slug'], 'warna' => $firstItem['default_sku']]) }}"
                 data-popover-link
-                class="flex items-center gap-3 rounded-lg border border-line bg-paper p-3 text-ink shadow-lg transition hover:bg-white"
+                class="stylehint-popover-card group/pop flex items-center gap-3 rounded-2xl border border-white/70 bg-paper/92 p-3 text-ink shadow-[0_20px_44px_-16px_rgba(20,19,18,0.42)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-white"
             >
                 <img
                     src="{{ $firstItem['default_image_url'] }}"
@@ -65,7 +65,7 @@
                     width="80"
                     height="100"
                     data-popover-img
-                    class="h-14 w-11 shrink-0 rounded-lg bg-mist object-cover"
+                    class="h-14 w-11 shrink-0 rounded-xl bg-mist object-cover transition-transform duration-300 group-hover/pop:scale-105"
                 >
                 <span class="min-w-0 flex-1">
                     <span class="block text-[10px] font-semibold uppercase tracking-label text-wine" data-popover-meta>
@@ -75,8 +75,13 @@
                         {{ $firstItem['product']['name'] }}
                     </span>
                 </span>
-                <span class="shrink-0 text-[13px] font-semibold text-ink tabular-nums" data-popover-price>
-                    {{ $firstItem['price_formatted'] }}
+                <span class="flex shrink-0 items-center gap-2">
+                    <span class="text-[13px] font-semibold text-ink tabular-nums" data-popover-price>
+                        {{ $firstItem['price_formatted'] }}
+                    </span>
+                    <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-ink text-[11px] text-paper transition-transform duration-200 group-hover/pop:translate-x-0.5 group-hover/pop:bg-wine" aria-hidden="true">
+                        ↗
+                    </span>
                 </span>
             </a>
         </div>
@@ -138,11 +143,12 @@
                 @foreach ($look['items'] as $index => $item)
                     @php
                         $isCurrentProduct = $currentProductSlug === $item['slug'];
+                        $defaultVariantHex = collect($item['product']['variants'])->firstWhere('sku', $item['default_sku'])['hex'] ?? ($item['product']['variants'][0]['hex'] ?? '#141312');
                     @endphp
                     <div
                         data-stylehint-item="{{ $index }}"
                         data-item-price="{{ $item['price'] }}"
-                        class="stylehint-item-row rounded-lg border p-3.5 transition sm:p-4 {{ $loop->first ? 'is-highlighted' : '' }}"
+                        class="stylehint-item-row group/item rounded-xl border p-3.5 pl-4 sm:p-4 sm:pl-5 {{ $loop->first ? 'is-highlighted' : '' }}"
                     >
                         <script type="application/json" data-item-variants>@json($item['variant_map'])</script>
                         <input type="hidden" name="items[{{ $index }}][slug]" value="{{ $item['slug'] }}">
@@ -164,7 +170,7 @@
 
                             <a
                                 href="{{ route('products.show', ['slug' => $item['slug'], 'warna' => $item['default_sku']]) }}"
-                                class="shrink-0"
+                                class="shrink-0 overflow-hidden rounded-lg"
                                 tabindex="-1"
                                 aria-hidden="true"
                             >
@@ -175,7 +181,7 @@
                                     height="140"
                                     loading="lazy"
                                     data-stylehint-item-img
-                                    class="h-20 w-16 rounded-md bg-mist object-cover"
+                                    class="h-20 w-16 rounded-lg bg-mist object-cover transition-transform duration-300 group-hover/item:scale-105"
                                 >
                             </a>
 
@@ -222,7 +228,13 @@
                                 </div>
 
                                 <div class="mt-2.5 grid grid-cols-2 gap-2">
-                                    <div>
+                                    <div class="relative flex items-center">
+                                        <span
+                                            data-stylehint-color-dot
+                                            class="pointer-events-none absolute left-3 h-3 w-3 rounded-full border border-ink/15"
+                                            style="background-color: {{ $defaultVariantHex }};"
+                                            aria-hidden="true"
+                                        ></span>
                                         <label for="look-{{ $look['slug'] }}-sku-{{ $index }}" class="sr-only">
                                             Warna {{ $item['product']['name'] }}
                                         </label>
@@ -230,11 +242,12 @@
                                             id="look-{{ $look['slug'] }}-sku-{{ $index }}"
                                             name="items[{{ $index }}][sku]"
                                             data-stylehint-sku
-                                            class="form-input py-2 text-[12.5px]"
+                                            class="form-input rounded-lg py-2 pl-8 text-[12.5px]"
                                         >
                                             @foreach ($item['product']['variants'] as $variant)
                                                 <option
                                                     value="{{ $variant['sku'] }}"
+                                                    data-hex="{{ $variant['hex'] }}"
                                                     @selected($variant['sku'] === $item['default_sku'])
                                                 >
                                                     {{ $variant['color'] }}
@@ -251,7 +264,7 @@
                                             id="look-{{ $look['slug'] }}-size-{{ $index }}"
                                             name="items[{{ $index }}][size]"
                                             data-stylehint-size
-                                            class="form-input py-2 text-[12.5px]"
+                                            class="form-input rounded-lg py-2 text-[12.5px]"
                                         >
                                             @foreach ($item['product']['sizes'] as $size)
                                                 @php
@@ -274,19 +287,19 @@
                 @endforeach
             </div>
 
-            <div class="mt-5 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <div class="mt-5 flex flex-col gap-3 rounded-xl border border-line/80 bg-ecru/45 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <p class="text-[11.5px] text-stone">
                         Total pilihan (<span class="font-semibold text-ink tabular-nums" data-stylehint-selected-count>{{ $look['available_count'] }}</span> dari {{ $look['item_count'] }} produk)
                     </p>
                     <div class="mt-0.5 flex flex-wrap items-baseline gap-2">
-                        <span class="font-display text-[1.55rem] leading-none text-ink tabular-nums" data-stylehint-total>
+                        <span class="stylehint-total-value font-display text-[1.55rem] leading-none text-ink tabular-nums" data-stylehint-total>
                             {{ $look['available_total_formatted'] }}
                         </span>
                         <span
                             data-stylehint-shipping
                             @class([
-                                'rounded-full bg-ecru px-2.5 py-0.5 text-[10.5px] font-semibold text-ink',
+                                'inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[10.5px] font-semibold text-ink shadow-xs',
                                 'hidden' => ! $qualifiesFreeShipping,
                             ])
                         >
@@ -298,7 +311,7 @@
                 <button
                     type="submit"
                     data-stylehint-submit
-                    class="btn-dark w-full sm:w-auto sm:min-w-[245px] disabled:cursor-not-allowed disabled:opacity-50"
+                    class="btn-dark group w-full rounded-xl shadow-[0_12px_28px_-14px_rgba(20,19,18,0.55)] sm:w-auto sm:min-w-[245px] disabled:cursor-not-allowed disabled:opacity-50"
                     @disabled($look['available_count'] === 0)
                 >
                     <span data-stylehint-submit-label>
@@ -310,7 +323,7 @@
                             Pilih Produk Tersedia
                         @endif
                     </span>
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <svg class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                         <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
                 </button>

@@ -88,11 +88,18 @@
                 </div>
             </div>
 
-            {{-- MODE 1: Seamless Full-Body Studio Carousel --}}
+            {{-- MODE 1: Seamless 3D Runway Studio Carousel --}}
             <div data-tl-carousel-stage class="relative mt-4 sm:mt-6">
                 <div
+                    class="arc-orbit-ring pointer-events-none absolute left-1/2 top-[76%] h-[320px] w-[320px] sm:h-[440px] sm:w-[440px] lg:h-[520px] lg:w-[520px]"
+                    aria-hidden="true"
+                >
+                    <div class="arc-orbit-ring-spin h-full w-full rounded-full border border-dashed border-ink/12"></div>
+                </div>
+
+                <div
                     data-tl-track
-                    class="relative mx-auto h-[400px] w-full overflow-hidden sm:h-[490px] lg:h-[540px]"
+                    class="tl-track-3d relative mx-auto h-[400px] w-full sm:h-[490px] lg:h-[540px]"
                     role="region"
                     aria-roledescription="carousel"
                     aria-label="Try the Look interactive carousel"
@@ -102,17 +109,24 @@
                             type="button"
                             data-tl-slide="{{ $idx }}"
                             aria-label="Look {{ $look['number'] }}: {{ $look['title'] }}"
-                            class="tl-slide group absolute left-1/2 top-1/2 cursor-pointer select-none border-0 bg-transparent p-0 focus:outline-none"
+                            class="tl-slide group absolute left-1/2 top-1/2 cursor-pointer select-none border-0 bg-transparent p-0 focus:outline-none {{ $idx === $initialIndex ? 'is-center' : '' }}"
                         >
-                            <div class="tl-slide-frame relative h-[380px] w-[260px] sm:h-[465px] sm:w-[325px] lg:h-[515px] lg:w-[365px]">
-                                <img
-                                    src="{{ $look['image_url'] }}"
-                                    alt="{{ $look['title'] }}"
-                                    width="720"
-                                    height="900"
-                                    loading="lazy"
-                                    class="h-full w-full object-contain object-center [mask-image:radial-gradient(ellipse_78%_92%_at_50%_50%,#000_72%,transparent_100%)]"
-                                >
+                            <div data-tl-3d-inner class="tl-slide-3d-inner tl-slide-frame relative h-[380px] w-[260px] sm:h-[465px] sm:w-[325px] lg:h-[515px] lg:w-[365px]">
+                                <span
+                                    data-tl-shadow
+                                    class="tl-floor-shadow pointer-events-none absolute bottom-1 left-1/2 h-7 w-[58%] rounded-full bg-ink/20 blur-xl"
+                                    aria-hidden="true"
+                                ></span>
+                                <div class="tl-slide-3d-media tl-slide-3d-float h-full w-full">
+                                    <img
+                                        src="{{ $look['image_url'] }}"
+                                        alt="{{ $look['title'] }}"
+                                        width="720"
+                                        height="900"
+                                        loading="lazy"
+                                        class="h-full w-full object-contain object-center drop-shadow-[0_24px_30px_rgba(20,19,18,0.18)] [mask-image:radial-gradient(ellipse_78%_92%_at_50%_50%,#000_72%,transparent_100%)]"
+                                    >
+                                </div>
                             </div>
                         </button>
                     @endforeach
@@ -159,24 +173,29 @@
                             </button>
                         </div>
 
-                        <div class="relative mx-auto mt-3 aspect-[4/5] w-full max-w-[430px] overflow-hidden rounded-xl bg-[#ebebea]">
-                            <img
-                                src="{{ $looksPayload[$initialIndex]['image_url'] }}"
-                                alt="{{ $looksPayload[$initialIndex]['title'] }}"
-                                data-tl-detail-img
-                                class="h-full w-full object-contain object-center transition duration-500"
-                            >
+                        <div
+                            data-tl-detail-3d-stage
+                            class="tl-detail-3d-stage relative mx-auto mt-3 aspect-[4/5] w-full max-w-[430px] rounded-xl bg-[#ebebea]"
+                        >
+                            <div data-tl-detail-3d-card class="tl-detail-3d-card relative h-full w-full overflow-visible rounded-xl">
+                                <img
+                                    src="{{ $looksPayload[$initialIndex]['image_url'] }}"
+                                    alt="{{ $looksPayload[$initialIndex]['title'] }}"
+                                    data-tl-detail-img
+                                    class="h-full w-full rounded-xl object-contain object-center shadow-[0_22px_50px_-24px_rgba(20,19,18,0.28)] transition duration-500"
+                                >
 
-                            {{-- Dynamic Hotspot Pins Container --}}
-                            <div data-tl-pins class="absolute inset-0"></div>
+                                {{-- Dynamic 3D Floating Hotspot Pins Container --}}
+                                <div data-tl-pins class="tl-detail-pins-3d absolute inset-0"></div>
 
-                            <div class="pointer-events-none absolute inset-x-4 bottom-3 flex items-center justify-between gap-3">
-                                <span class="rounded-full bg-ink/80 px-3 py-1 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-paper backdrop-blur-sm">
-                                    Tap a dot to shop the piece
-                                </span>
-                                <span class="rounded-full bg-white/90 px-2.5 py-1 text-[10.5px] font-medium text-ink shadow-xs" data-tl-detail-model>
-                                    Model · 166 cm
-                                </span>
+                                <div class="pointer-events-none absolute inset-x-4 bottom-3 flex items-center justify-between gap-3" style="transform: translateZ(32px);">
+                                    <span class="rounded-full bg-ink/80 px-3 py-1 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-paper backdrop-blur-sm">
+                                        Tap a dot to shop the piece
+                                    </span>
+                                    <span class="rounded-full bg-white/90 px-2.5 py-1 text-[10.5px] font-medium text-ink shadow-xs" data-tl-detail-model>
+                                        Model · 166 cm
+                                    </span>
+                                </div>
                             </div>
                         </div>
                     </div>

@@ -52,13 +52,30 @@
                 </div>
             </div>
 
-            {{-- MODE A: Full-Width Open Diagonal Arc Canvas --}}
+            {{-- MODE A: Full-Width Open Diagonal 3D Arc Canvas --}}
             <div data-arc-stage class="relative mt-4">
-                <div class="relative overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_70%_70%_at_52%_45%,#ffffff_0%,#f4f3ef_60%,#e9e6e0_100%)]">
-                    {{-- Diagonal Floating Cutout Track --}}
+                <div class="relative overflow-hidden rounded-2xl border border-ink/8 bg-[radial-gradient(ellipse_75%_72%_at_52%_44%,#ffffff_0%,#f4f3ef_58%,#e7e3dc_100%)] shadow-[0_26px_70px_-38px_rgba(20,19,18,0.22)]">
+                    {{-- Subtle 3D Studio Orbital Pedestal & Ambient Depth --}}
+                    <div
+                        class="arc-orbit-ring pointer-events-none absolute left-1/2 top-[68%] h-[340px] w-[340px] sm:h-[460px] sm:w-[460px] lg:h-[540px] lg:w-[540px]"
+                        aria-hidden="true"
+                    >
+                        <div class="arc-orbit-ring-spin h-full w-full rounded-full border border-dashed border-ink/12"></div>
+                    </div>
+                    <div
+                        class="pointer-events-none absolute left-1/2 top-[44%] h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.95)_0%,rgba(255,255,255,0)_72%)] blur-xl sm:h-80 sm:w-80"
+                        aria-hidden="true"
+                    ></div>
+
+                    <div class="pointer-events-none absolute right-4 top-4 z-20 hidden items-center gap-2 rounded-full border border-ink/10 bg-white/80 px-3 py-1.5 text-[10.5px] font-semibold uppercase tracking-label text-stone backdrop-blur-md sm:inline-flex">
+                        <span class="h-1.5 w-1.5 rounded-full bg-wine" aria-hidden="true"></span>
+                        <span>3D Studio · Geser atau arahkan kursor</span>
+                    </div>
+
+                    {{-- Diagonal Floating 3D Cutout Track (no overflow-hidden here so CSS 3D depth stays intact) --}}
                     <div
                         data-arc-track
-                        class="relative h-[430px] w-full overflow-hidden sm:h-[510px] lg:h-[560px]"
+                        class="arc-track-3d relative h-[430px] w-full sm:h-[510px] lg:h-[560px]"
                     >
                         @foreach ($arcItems as $idx => $item)
                             @php $isCutout = ! empty($item['is_cutout']); @endphp
@@ -66,33 +83,42 @@
                                 type="button"
                                 data-arc-card="{{ $idx }}"
                                 aria-label="Pilih {{ $item['name'] }}"
-                                class="arc-card group absolute left-1/2 top-1/2 cursor-pointer select-none border-0 bg-transparent p-0 focus:outline-none"
+                                class="arc-card group absolute left-1/2 top-1/2 cursor-pointer select-none border-0 bg-transparent p-0 focus:outline-none {{ $idx === $arcInitial ? 'is-center' : '' }}"
                             >
                                 @if ($isCutout)
-                                    <div class="relative flex h-[220px] w-[185px] items-center justify-center sm:h-[285px] sm:w-[240px] lg:h-[330px] lg:w-[275px]">
+                                    <div data-arc-3d-inner class="arc-card-3d-inner relative flex h-[220px] w-[185px] items-center justify-center sm:h-[285px] sm:w-[240px] lg:h-[330px] lg:w-[275px]">
                                         <span
-                                            class="pointer-events-none absolute bottom-1 left-1/2 h-5 w-[54%] -translate-x-1/2 rounded-full bg-ink/18 blur-lg transition duration-500 group-hover:scale-110"
+                                            class="arc-card-3d-backdrop pointer-events-none absolute inset-4 rounded-3xl border border-ink/8 bg-white/45 shadow-[0_28px_50px_-24px_rgba(20,19,18,0.18)] backdrop-blur-xs transition-opacity duration-300 group-[.is-center]:opacity-100 opacity-55"
                                             aria-hidden="true"
                                         ></span>
-                                        <img
-                                            src="{{ $item['image_url'] }}"
-                                            alt="{{ $item['name'] }}"
-                                            width="840"
-                                            height="1000"
-                                            loading="lazy"
-                                            class="relative z-10 h-full w-full object-contain drop-shadow-[0_22px_26px_rgba(20,19,18,0.24)] transition duration-500 group-hover:-translate-y-1.5 group-hover:scale-[1.04]"
-                                        >
+                                        <span
+                                            data-arc-shadow
+                                            class="arc-floor-shadow pointer-events-none absolute -bottom-2 left-1/2 h-6 w-[62%] rounded-full bg-ink/25 blur-lg"
+                                            aria-hidden="true"
+                                        ></span>
+                                        <div class="arc-card-3d-media arc-card-3d-float h-full w-full">
+                                            <img
+                                                src="{{ $item['image_url'] }}"
+                                                alt="{{ $item['name'] }}"
+                                                width="840"
+                                                height="1000"
+                                                loading="lazy"
+                                                class="relative z-10 h-full w-full object-contain drop-shadow-[0_28px_32px_rgba(20,19,18,0.3)] transition duration-500 group-hover:scale-[1.04]"
+                                            >
+                                        </div>
                                     </div>
                                 @else
-                                    <div class="relative h-[210px] w-[165px] overflow-hidden rounded-2xl border border-white/90 bg-white p-2 shadow-[0_24px_55px_-22px_rgba(20,19,18,0.35)] sm:h-[260px] sm:w-[205px] lg:h-[300px] lg:w-[235px]">
-                                        <img
-                                            src="{{ $item['image_url'] }}"
-                                            alt="{{ $item['name'] }}"
-                                            width="480"
-                                            height="620"
-                                            loading="lazy"
-                                            class="h-full w-full rounded-xl object-cover transition duration-500 group-hover:scale-[1.03]"
-                                        >
+                                    <div data-arc-3d-inner class="arc-card-3d-inner relative h-[210px] w-[165px] rounded-2xl border border-white/90 bg-white p-2 shadow-[0_24px_55px_-22px_rgba(20,19,18,0.35)] sm:h-[260px] sm:w-[205px] lg:h-[300px] lg:w-[235px]">
+                                        <div class="arc-card-3d-media arc-card-3d-float h-full w-full">
+                                            <img
+                                                src="{{ $item['image_url'] }}"
+                                                alt="{{ $item['name'] }}"
+                                                width="480"
+                                                height="620"
+                                                loading="lazy"
+                                                class="h-full w-full rounded-xl object-cover transition duration-500 group-hover:scale-[1.03]"
+                                            >
+                                        </div>
                                     </div>
                                 @endif
                             </button>
@@ -153,13 +179,23 @@
                 <div class="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
                     <div class="lg:col-span-6">
                         @php $initialIsCutout = ! empty($arcItems[$arcInitial]['is_cutout']); @endphp
-                        <div class="relative mx-auto flex aspect-[4/5] max-w-[430px] items-center justify-center overflow-hidden rounded-2xl bg-[radial-gradient(circle_at_50%_42%,#ffffff_0%,#f4f3ef_65%,#eae7e1_100%)] p-6">
-                            <img
-                                src="{{ $arcItems[$arcInitial]['image_url'] }}"
-                                alt="{{ $arcItems[$arcInitial]['name'] }}"
-                                data-arc-detail-img
-                                class="{{ $initialIsCutout ? 'h-full w-full object-contain drop-shadow-[0_26px_28px_rgba(20,19,18,0.22)] transition duration-500' : 'h-full w-full rounded-xl object-cover transition duration-500' }}"
-                            >
+                        <div
+                            data-arc-detail-3d-stage
+                            class="arc-detail-3d-stage relative mx-auto flex aspect-[4/5] max-w-[430px] items-center justify-center overflow-hidden rounded-2xl bg-[radial-gradient(circle_at_50%_42%,#ffffff_0%,#f4f3ef_65%,#eae7e1_100%)] p-6"
+                        >
+                            <span
+                                data-arc-detail-shadow
+                                class="arc-floor-shadow pointer-events-none absolute bottom-6 left-1/2 h-6 w-[56%] rounded-full bg-ink/18 blur-lg"
+                                aria-hidden="true"
+                            ></span>
+                            <div data-arc-detail-3d-card class="arc-detail-3d-card relative z-10 flex h-full w-full items-center justify-center">
+                                <img
+                                    src="{{ $arcItems[$arcInitial]['image_url'] }}"
+                                    alt="{{ $arcItems[$arcInitial]['name'] }}"
+                                    data-arc-detail-img
+                                    class="{{ $initialIsCutout ? 'h-full w-full object-contain drop-shadow-[0_26px_28px_rgba(20,19,18,0.22)] transition duration-500' : 'h-full w-full rounded-xl object-cover transition duration-500' }}"
+                                >
+                            </div>
                         </div>
                     </div>
 

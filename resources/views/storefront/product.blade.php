@@ -116,73 +116,153 @@
                         </div>
                     @endif
 
-                    {{-- Main Photo Stage --}}
-                    <div class="product-media group relative order-1 overflow-hidden rounded-lg bg-mist lg:order-2">
-                        <img
-                            src="{{ $activeShot['image_url'] }}"
-                            alt="{{ $product['name'] }} warna {{ $activeVariant['color'] }} — {{ $activeShot['label'] }}"
-                            width="700"
-                            height="900"
-                            fetchpriority="high"
-                            data-product-image
-                            style="transform-origin: {{ $activeShot['origin'] }}; transform: scale({{ $activeShot['scale'] }});"
-                            class="aspect-[4/5] w-full object-cover transition-transform duration-500 ease-out"
+                    {{-- Main Photo Stage (3D Inspect & 360° Ready) --}}
+                    <div
+                        data-product-3d-stage
+                        class="product-media product-3d-stage group relative order-1 rounded-lg lg:order-2"
+                    >
+                        <div data-product-3d-card class="product-3d-card relative">
+                            <div class="product-3d-face relative overflow-hidden rounded-lg bg-mist">
+                                <img
+                                    src="{{ $activeShot['image_url'] }}"
+                                    alt="{{ $product['name'] }} warna {{ $activeVariant['color'] }} — {{ $activeShot['label'] }}"
+                                    width="700"
+                                    height="900"
+                                    fetchpriority="high"
+                                    data-product-image
+                                    style="transform-origin: {{ $activeShot['origin'] }}; transform: scale({{ $activeShot['scale'] }});"
+                                    class="aspect-[4/5] w-full object-cover transition-transform duration-500 ease-out"
+                                >
+
+                                <div data-product-3d-glint class="product-3d-glint pointer-events-none absolute inset-0 z-[5]" aria-hidden="true"></div>
+
+                                @if ($product['badge'])
+                                    <span class="pointer-events-none absolute left-3.5 top-3.5 z-10 rounded-sm px-2.5 py-1 text-[10px] font-semibold uppercase tracking-label tabular-nums {{ $badgeClasses }}">
+                                        {{ $product['badge'] }}
+                                    </span>
+                                @endif
+
+                                <span
+                                    data-gallery-3d-badge
+                                    hidden
+                                    class="pointer-events-none absolute left-3.5 top-12 z-10 hidden items-center gap-1.5 rounded-full border border-paper/20 bg-ink/85 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-label text-paper backdrop-blur-md tabular-nums"
+                                >
+                                    <span class="h-1.5 w-1.5 rounded-full bg-wine" aria-hidden="true"></span>
+                                    <span>3D · <span data-gallery-3d-deg>0°</span></span>
+                                </span>
+
+                                <x-wishlist-button :slug="$product['slug']" :name="$product['name']" :large="true" class="absolute right-3.5 top-3.5 z-10" />
+
+                                @if (count($activeGallery) > 1)
+                                    <button
+                                        type="button"
+                                        data-gallery-prev
+                                        aria-label="Foto sebelumnya"
+                                        class="absolute left-3 top-1/2 z-10 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-line/80 bg-paper/95 text-ink transition hover:bg-paper lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100"
+                                    >
+                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                                            <path d="m15 18-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                                        </svg>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        data-gallery-next
+                                        aria-label="Foto berikutnya"
+                                        class="absolute right-3 top-1/2 z-10 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-line/80 bg-paper/95 text-ink transition hover:bg-paper lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100"
+                                    >
+                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                                            <path d="m9 6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+                                        </svg>
+                                    </button>
+                                @endif
+
+                                <div class="absolute inset-x-3 bottom-3 z-10 flex flex-wrap items-center justify-between gap-2">
+                                    <span class="inline-flex items-center gap-1.5 rounded-sm bg-ink/80 px-2.5 py-1 text-[11px] font-medium text-paper tabular-nums backdrop-blur-xs">
+                                        <span data-gallery-counter>{{ $activeShotIndex + 1 }} / {{ count($activeGallery) }}</span>
+                                        <span aria-hidden="true">·</span>
+                                        <span data-gallery-angle-label>{{ $activeShot['label'] }}</span>
+                                    </span>
+
+                                    <div class="flex items-center gap-1.5">
+                                        <button
+                                            type="button"
+                                            data-gallery-3d-toggle
+                                            aria-pressed="false"
+                                            aria-label="Aktifkan mode inspeksi 3D 360 derajat"
+                                            class="inline-flex items-center gap-1.5 rounded-sm border border-line/80 bg-paper/95 px-2.5 py-1 text-[11px] font-semibold text-ink transition hover:bg-paper"
+                                        >
+                                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                                <path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z" stroke-linejoin="round" />
+                                                <path d="M12 12 4 7.5M12 12l8-4.5M12 12v9" stroke-linejoin="round" />
+                                            </svg>
+                                            <span>3D / 360°</span>
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            data-gallery-zoom-open
+                                            aria-haspopup="dialog"
+                                            aria-expanded="false"
+                                            aria-controls="product-gallery-lightbox"
+                                            aria-label="Perbesar foto produk"
+                                            class="inline-flex items-center gap-1.5 rounded-sm border border-line/80 bg-paper/95 px-2.5 py-1 text-[11px] font-semibold text-ink transition hover:bg-paper"
+                                        >
+                                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                                <circle cx="11" cy="11" r="6.5" />
+                                                <path d="m16 16 4.25 4.25M11 8.5v5M8.5 11h5" stroke-linecap="round" />
+                                            </svg>
+                                            <span class="hidden sm:inline">Perbesar</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {{-- 3D / 360° Turntable HUD Bar --}}
+                        <div
+                            data-gallery-3d-hud
+                            hidden
+                            class="mt-3 hidden rounded-xl border border-line bg-white px-3.5 py-2.5 shadow-xs"
                         >
+                            <div class="flex flex-wrap items-center justify-between gap-2.5">
+                                <span class="text-[11px] font-semibold text-ink">
+                                    Geser foto atau slider untuk putar 360°
+                                </span>
 
-                        @if ($product['badge'])
-                            <span class="pointer-events-none absolute left-3.5 top-3.5 z-10 rounded-sm px-2.5 py-1 text-[10px] font-semibold uppercase tracking-label tabular-nums {{ $badgeClasses }}">
-                                {{ $product['badge'] }}
-                            </span>
-                        @endif
+                                <div class="flex items-center gap-1.5">
+                                    <button
+                                        type="button"
+                                        data-gallery-3d-spin
+                                        aria-pressed="false"
+                                        class="inline-flex items-center gap-1 rounded-full border border-line bg-paper px-2.5 py-1 text-[11px] font-semibold text-ink transition hover:border-ink"
+                                    >
+                                        <span data-gallery-3d-spin-label>Putar Otomatis</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        data-gallery-3d-reset
+                                        class="inline-flex items-center rounded-full border border-line bg-paper px-2.5 py-1 text-[11px] font-semibold text-stone transition hover:border-ink hover:text-ink"
+                                    >
+                                        Reset 0°
+                                    </button>
+                                </div>
+                            </div>
 
-                        <x-wishlist-button :slug="$product['slug']" :name="$product['name']" :large="true" class="absolute right-3.5 top-3.5 z-10" />
-
-                        @if (count($activeGallery) > 1)
-                            <button
-                                type="button"
-                                data-gallery-prev
-                                aria-label="Foto sebelumnya"
-                                class="absolute left-3 top-1/2 z-10 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-line/80 bg-paper/95 text-ink transition hover:bg-paper lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100"
-                            >
-                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-                                    <path d="m15 18-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
-                                </svg>
-                            </button>
-
-                            <button
-                                type="button"
-                                data-gallery-next
-                                aria-label="Foto berikutnya"
-                                class="absolute right-3 top-1/2 z-10 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-line/80 bg-paper/95 text-ink transition hover:bg-paper lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100"
-                            >
-                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-                                    <path d="m9 6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
-                                </svg>
-                            </button>
-                        @endif
-
-                        <div class="absolute inset-x-3 bottom-3 z-10 flex items-center justify-between gap-2">
-                            <span class="inline-flex items-center gap-1.5 rounded-sm bg-ink/80 px-2.5 py-1 text-[11px] font-medium text-paper tabular-nums">
-                                <span data-gallery-counter>{{ $activeShotIndex + 1 }} / {{ count($activeGallery) }}</span>
-                                <span aria-hidden="true">·</span>
-                                <span data-gallery-angle-label>{{ $activeShot['label'] }}</span>
-                            </span>
-
-                            <button
-                                type="button"
-                                data-gallery-zoom-open
-                                aria-haspopup="dialog"
-                                aria-expanded="false"
-                                aria-controls="product-gallery-lightbox"
-                                aria-label="Perbesar foto produk"
-                                class="inline-flex items-center gap-1.5 rounded-sm border border-line/80 bg-paper/95 px-2.5 py-1 text-[11px] font-semibold text-ink transition hover:bg-paper"
-                            >
-                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                    <circle cx="11" cy="11" r="6.5" />
-                                    <path d="m16 16 4.25 4.25M11 8.5v5M8.5 11h5" stroke-linecap="round" />
-                                </svg>
-                                <span class="hidden sm:inline">Perbesar</span>
-                            </button>
+                            <div class="mt-2 flex items-center gap-3">
+                                <span class="text-[10.5px] font-semibold text-stone tabular-nums">-180°</span>
+                                <input
+                                    type="range"
+                                    min="-180"
+                                    max="180"
+                                    step="1"
+                                    value="0"
+                                    data-gallery-3d-range
+                                    aria-label="Sudut rotasi 3D produk"
+                                    class="h-1.5 w-full cursor-pointer accent-ink"
+                                >
+                                <span class="text-[10.5px] font-semibold text-stone tabular-nums">+180°</span>
+                            </div>
                         </div>
                     </div>
                 </div>

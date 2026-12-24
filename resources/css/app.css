@@ -241,20 +241,153 @@
     }
 
     .stylehint-pin {
-        @apply absolute z-10 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-paper bg-ink/90 text-[11.5px] font-bold text-paper shadow-md transition duration-150 hover:scale-105 hover:bg-wine;
+        @apply absolute z-10 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-paper bg-ink/90 text-[11.5px] font-bold text-paper shadow-md backdrop-blur-xs;
         font-variant-numeric: tabular-nums;
+        transition:
+            transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+            background-color 0.2s ease,
+            box-shadow 0.25s ease;
+    }
+
+    .stylehint-pin::after {
+        content: '';
+        position: absolute;
+        inset: -5px;
+        border-radius: 9999px;
+        border: 1.5px solid rgb(247 246 244 / 0.55);
+        opacity: 0;
+        transform: scale(0.85);
+        pointer-events: none;
+    }
+
+    .stylehint-pin:hover {
+        transform: translate(-50%, -50%) scale(1.1);
+        background-color: var(--color-wine);
     }
 
     .stylehint-pin.is-active {
-        @apply scale-110 bg-wine ring-4 ring-paper/35;
+        @apply bg-wine;
+        transform: translate(-50%, -50%) scale(1.16);
+        box-shadow: 0 0 0 5px rgb(247 246 244 / 0.38), 0 10px 24px -6px rgb(20 19 18 / 0.45);
+    }
+
+    .stylehint-pin.is-active::after {
+        animation: sh-pin-sonar 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
     }
 
     .stylehint-item-row {
-        @apply border-line bg-paper/45;
+        @apply relative border-line/85 bg-paper/55;
+        transition:
+            border-color 0.25s ease,
+            background-color 0.25s ease,
+            box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+            transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stylehint-item-row::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 12px;
+        bottom: 12px;
+        width: 3px;
+        border-radius: 9999px;
+        background-color: var(--color-wine);
+        opacity: 0;
+        transform: scaleY(0.35);
+        transition:
+            opacity 0.25s ease,
+            transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stylehint-item-row:hover {
+        @apply border-ink/30 bg-white;
     }
 
     .stylehint-item-row.is-highlighted {
-        @apply border-ink/45 bg-white shadow-sm;
+        @apply border-ink/45 bg-white;
+        box-shadow: 0 14px 32px -20px rgb(20 19 18 / 0.28);
+    }
+
+    .stylehint-item-row.is-highlighted::before {
+        opacity: 1;
+        transform: scaleY(1);
+    }
+
+    /* Modern StyleHint lookbook cards & micro-interactions */
+    .stylehint-look-card {
+        transition:
+            transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 0.3s ease,
+            box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stylehint-look-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 28px 60px -28px rgb(20 19 18 / 0.24);
+    }
+
+    .stylehint-card-sheen {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+            115deg,
+            transparent 25%,
+            rgb(255 255 255 / 0.18) 48%,
+            transparent 68%
+        );
+        transform: translateX(-125%);
+        pointer-events: none;
+        transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stylehint-look-card:hover .stylehint-card-sheen {
+        transform: translateX(125%);
+    }
+
+    .stylehint-index-pin {
+        @apply absolute z-10 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-paper/90 bg-ink/85 text-[10.5px] font-bold text-paper shadow-md backdrop-blur-sm;
+        font-variant-numeric: tabular-nums;
+        transition:
+            transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+            background-color 0.2s ease,
+            box-shadow 0.25s ease,
+            opacity 0.25s ease;
+    }
+
+    .stylehint-index-pin.is-active,
+    .stylehint-index-pin:hover {
+        @apply bg-wine text-paper;
+        transform: translate(-50%, -50%) scale(1.2);
+        box-shadow: 0 0 0 4px rgb(247 246 244 / 0.42), 0 8px 20px -4px rgb(20 19 18 / 0.4);
+    }
+
+    .stylehint-index-item {
+        @apply rounded-lg px-2 py-2 transition-colors duration-200;
+    }
+
+    .stylehint-index-item.is-active {
+        @apply bg-ecru/75;
+    }
+
+    .stylehint-popover-card.is-swapping {
+        animation: sh-popover-swap 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .stylehint-total-value.is-updating {
+        animation: sh-price-pop 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .stylehint-panel-enter {
+        animation: sh-panel-enter 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .stylehint-enter {
+        animation: sh-panel-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .stylehint-live-dot {
+        animation: sh-live-dot 2.2s ease-in-out infinite;
     }
 
     .size-radio:focus-visible + .size-chip {
@@ -306,6 +439,60 @@
 
     .swatch-image-enter {
         animation: bv-swatch-fade 0.32s ease both;
+    }
+
+    .product-3d-stage {
+        perspective: 1100px;
+        perspective-origin: 50% 48%;
+    }
+
+    .product-3d-card {
+        transform-style: preserve-3d;
+        will-change: transform;
+        transform: rotateX(var(--p3d-rx, 0deg)) rotateY(var(--p3d-ry, 0deg)) translateZ(var(--p3d-tz, 0px));
+        transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .product-3d-stage.is-3d-dragging .product-3d-card {
+        transition: none;
+    }
+
+    .product-3d-stage.is-3d-active {
+        cursor: grab;
+        touch-action: pan-y;
+    }
+
+    .product-3d-stage.is-3d-active.is-3d-dragging {
+        cursor: grabbing;
+    }
+
+    .product-3d-face {
+        backface-visibility: visible;
+        transform-style: preserve-3d;
+        transition: box-shadow 0.35s ease, border-radius 0.35s ease;
+    }
+
+    .product-3d-stage.is-3d-active .product-3d-face {
+        box-shadow: 0 32px 68px -28px rgb(20 19 18 / 0.36), 0 0 0 1px rgb(20 19 18 / 0.08);
+    }
+
+    .product-3d-glint {
+        background: radial-gradient(
+            circle at var(--p3d-gx, 50%) var(--p3d-gy, 40%),
+            rgb(255 255 255 / 0.28) 0%,
+            rgb(255 255 255 / 0.06) 35%,
+            transparent 70%
+        );
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .product-3d-stage.is-3d-active .product-3d-glint {
+        opacity: 1;
+    }
+
+    .product-3d-card.is-flipping {
+        animation: bv-card-flip-3d 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     .gallery-thumb {
@@ -528,6 +715,21 @@
     }
 }
 
+@keyframes bv-card-flip-3d {
+    0% {
+        opacity: 0.55;
+        transform: rotateY(-76deg) rotateX(4deg) scale(0.94) translateZ(18px);
+    }
+    62% {
+        opacity: 1;
+        transform: rotateY(8deg) rotateX(-1deg) scale(1.015) translateZ(10px);
+    }
+    100% {
+        opacity: 1;
+        transform: rotateY(0deg) rotateX(0deg) scale(1) translateZ(0);
+    }
+}
+
 @keyframes bv-product-in {
     from {
         opacity: 0;
@@ -546,6 +748,81 @@
         filter 0.65s cubic-bezier(0.22, 1, 0.36, 1),
         opacity 0.55s ease;
     will-change: transform, filter, opacity;
+}
+
+.arc-track-3d,
+.tl-track-3d {
+    perspective: 1150px;
+    perspective-origin: 50% 46%;
+}
+
+.arc-card,
+.tl-slide {
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+}
+
+.arc-card-3d-inner,
+.tl-slide-3d-inner {
+    transform-style: preserve-3d;
+    will-change: transform;
+    transform: rotateX(var(--arc-rx, 0deg)) rotateY(var(--arc-ry, 0deg));
+}
+
+.arc-card-3d-media,
+.tl-slide-3d-media {
+    transform: translateZ(48px);
+    transform-style: preserve-3d;
+}
+
+.arc-card-3d-backdrop {
+    transform: translateZ(-22px);
+}
+
+.arc-card.is-center .arc-card-3d-float {
+    animation: arc-float-3d 4.2s ease-in-out infinite;
+}
+
+.tl-slide.is-center .tl-slide-3d-float {
+    animation: tl-float-3d 4.8s ease-in-out infinite;
+}
+
+.arc-floor-shadow,
+.tl-floor-shadow {
+    transform: translateX(calc(-50% + var(--arc-sx, 0px))) scale(var(--arc-ss, 1));
+    transition: opacity 0.4s ease;
+    will-change: transform;
+}
+
+.arc-orbit-ring {
+    transform: translate(-50%, -50%) rotateX(74deg);
+    transform-style: preserve-3d;
+}
+
+.arc-orbit-ring-spin {
+    animation: arc-orbit-spin 22s linear infinite;
+}
+
+.arc-detail-3d-stage,
+.tl-detail-3d-stage {
+    perspective: 1100px;
+    transform-style: preserve-3d;
+}
+
+.arc-detail-3d-card,
+.tl-detail-3d-card {
+    transform-style: preserve-3d;
+    will-change: transform;
+    transform: rotateX(var(--arc-drx, 0deg)) rotateY(var(--arc-dry, 0deg)) translateZ(18px);
+}
+
+.tl-detail-pins-3d {
+    transform: translateZ(44px);
+    transform-style: preserve-3d;
+}
+
+.arc-info-pop {
+    animation: sh-panel-enter 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 [data-tl-track],
@@ -660,6 +937,97 @@
     }
 }
 
+@keyframes sh-pin-sonar {
+    0% {
+        opacity: 0.75;
+        transform: scale(0.95);
+    }
+    70% {
+        opacity: 0;
+        transform: scale(1.65);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1.65);
+    }
+}
+
+@keyframes sh-popover-swap {
+    0% {
+        opacity: 0.35;
+        transform: translate3d(0, 8px, 0) scale(0.985);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes sh-price-pop {
+    0% {
+        transform: scale(1);
+    }
+    45% {
+        transform: scale(1.06);
+        color: var(--color-wine);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes sh-panel-enter {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes sh-live-dot {
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.45;
+        transform: scale(0.82);
+    }
+}
+
+@keyframes arc-float-3d {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 48px);
+    }
+    50% {
+        transform: translate3d(0, -12px, 64px);
+    }
+}
+
+@keyframes tl-float-3d {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 30px);
+    }
+    50% {
+        transform: translate3d(0, -8px, 44px);
+    }
+}
+
+@keyframes arc-orbit-spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;
@@ -677,8 +1045,40 @@
     .js .hero-stagger-1,
     .js .hero-stagger-2,
     .js .hero-stagger-3,
-    .wishlist-btn.is-popping {
+    .wishlist-btn.is-popping,
+    .stylehint-pin.is-active::after,
+    .stylehint-popover-card.is-swapping,
+    .stylehint-total-value.is-updating,
+    .stylehint-panel-enter,
+    .stylehint-enter,
+    .stylehint-live-dot,
+    .arc-card.is-center .arc-card-3d-float,
+    .tl-slide.is-center .tl-slide-3d-float,
+    .arc-orbit-ring-spin,
+    .arc-info-pop {
         animation: none !important;
+    }
+
+    .arc-card-3d-inner,
+    .tl-slide-3d-inner,
+    .arc-detail-3d-card,
+    .tl-detail-3d-card,
+    .arc-floor-shadow,
+    .tl-floor-shadow,
+    .product-3d-card {
+        transform: none !important;
+    }
+
+    .product-3d-card.is-flipping {
+        animation: none !important;
+    }
+
+    .stylehint-look-card:hover,
+    .stylehint-pin,
+    .stylehint-index-pin,
+    .stylehint-card-sheen {
+        transform: none !important;
+        transition: none !important;
     }
 
     #sort-panel:not([hidden]) {

@@ -6,10 +6,13 @@
         data-product-stylehint
     >
         <div class="site-container">
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div data-reveal-block class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <p class="eyebrow">StyleHint · Shop the Look</p>
-                    <h2 id="stylehint-heading" class="mt-2 font-display text-[1.75rem] leading-[1.05] tracking-[-0.025em] text-ink sm:text-[2.25rem]">
+                    <div class="inline-flex items-center gap-2 rounded-full border border-wine/20 bg-white/80 px-3 py-1 text-[10.5px] font-semibold uppercase tracking-label text-wine">
+                        <span class="stylehint-live-dot h-1.5 w-1.5 rounded-full bg-wine" aria-hidden="true"></span>
+                        StyleHint · Shop the Look
+                    </div>
+                    <h2 id="stylehint-heading" class="mt-2.5 font-display text-[1.75rem] leading-[1.05] tracking-[-0.025em] text-ink sm:text-[2.25rem]">
                         Inspirasi Padu Padan
                     </h2>
                     <p class="mt-2 max-w-xl text-sm leading-relaxed text-stone">
@@ -19,9 +22,10 @@
 
                 <a
                     href="{{ route('stylehint.index') }}"
-                    class="inline-flex shrink-0 items-center gap-1.5 self-start text-[13px] font-semibold text-ink underline decoration-line underline-offset-4 transition-colors hover:text-wine sm:self-auto"
+                    class="group inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-line bg-white px-4 py-2 text-[12.5px] font-semibold text-ink transition-colors hover:border-ink sm:self-auto"
                 >
-                    Semua inspirasi StyleHint →
+                    <span>Semua inspirasi StyleHint</span>
+                    <span class="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">→</span>
                 </a>
             </div>
 
@@ -34,7 +38,7 @@
                             data-stylehint-tab="{{ $index }}"
                             aria-selected="{{ $loop->first ? 'true' : 'false' }}"
                             aria-controls="stylehint-panel-{{ $look['slug'] }}"
-                            class="filter-chip border border-line bg-white {{ $loop->first ? 'is-active' : '' }}"
+                            class="filter-chip rounded-full border border-line bg-white px-4 shadow-xs transition-all duration-200 {{ $loop->first ? 'is-active' : '' }}"
                         >
                             Look {{ $index + 1 }} · {{ $look['title'] }}
                         </button>

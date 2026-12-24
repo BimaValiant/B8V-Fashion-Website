@@ -284,6 +284,71 @@ function wrapOffset(index, activeIndex, total) {
     return diff;
 }
 
+/**
+ * Smooth 3D mouse-tilt parallax + dynamic floor shadow tracking.
+ */
+function attach3dTilt({
+    container,
+    getTargets,
+    isActive = () => true,
+    maxTiltDeg = 14,
+    rxProp = '--arc-rx',
+    ryProp = '--arc-ry',
+}) {
+    if (!container || prefersReducedMotion() || !window.matchMedia('(pointer: fine)').matches) {
+        return;
+    }
+
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+    let rafId = null;
+
+    function tick() {
+        currentX += (targetX - currentX) * 0.16;
+        currentY += (targetY - currentY) * 0.16;
+
+        const { inner, shadow } = getTargets();
+        if (inner) {
+            inner.style.setProperty(rxProp, `${(-currentY * maxTiltDeg).toFixed(2)}deg`);
+            inner.style.setProperty(ryProp, `${(currentX * maxTiltDeg).toFixed(2)}deg`);
+        }
+        if (shadow) {
+            shadow.style.setProperty('--arc-sx', `${(-currentX * 22).toFixed(1)}px`);
+            const stretch = 1 + (Math.abs(currentX) + Math.abs(currentY)) * 0.09;
+            shadow.style.setProperty('--arc-ss', stretch.toFixed(3));
+        }
+
+        if (Math.abs(targetX - currentX) > 0.002 || Math.abs(targetY - currentY) > 0.002) {
+            rafId = window.requestAnimationFrame(tick);
+        } else {
+            rafId = null;
+        }
+    }
+
+    function schedule() {
+        if (rafId === null) {
+            rafId = window.requestAnimationFrame(tick);
+        }
+    }
+
+    container.addEventListener('pointermove', (e) => {
+        if (!isActive()) return;
+        const rect = container.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        targetX = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
+        targetY = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
+        schedule();
+    });
+
+    container.addEventListener('pointerleave', () => {
+        targetX = 0;
+        targetY = 0;
+        schedule();
+    });
+}
+
 /* -------------------------------------------------------------------------- */
 /*  1. "Try the Look." Interactive Depth-Blur Carousel + Hotspot Detail Mode  */
 /* -------------------------------------------------------------------------- */
@@ -352,24 +417,45 @@ function initTryLookStudio(root) {
 
     function layoutCarousel(dragOffset = 0) {
         const width = track?.clientWidth || 1000;
-        const step = width >= 1100 ? 255 : width >= 768 ? 205 : 150;
+        const step = width >= 1100 ? 275 : width >= 768 ? 215 : 155;
+        const dragProgress = dragOffset / step;
 
         slides.forEach((slide, idx) => {
             const offset = wrapOffset(idx, activeIndex, looks.length);
             const abs = Math.abs(offset);
+            const continuousOffset = offset + dragProgress;
             const x = offset * step + dragOffset;
-            const scale = offset === 0 ? 1 : abs === 1 ? 0.84 : abs === 2 ? 0.70 : 0.56;
-            const blur = offset === 0 ? 0 : abs === 1 ? 2.5 : 5;
-            const opacity = abs > 2 ? 0 : offset === 0 ? 1 : abs === 1 ? 0.86 : 0.52;
+            const y = Math.pow(continuousOffset, 2) * 14;
+            const z = offset === 0 && dragOffset === 0 ? 95 : -Math.abs(continuousOffset) * 220;
+            const rotateY = Math.max(-54, Math.min(54, continuousOffset * -32));
+            const scale = offset === 0 ? 1.04 : abs === 1 ? 0.86 : abs === 2 ? 0.72 : 0.56;
+            const opacity = abs > 2 ? 0 : offset === 0 ? 1 : abs === 1 ? 0.84 : 0.52;
             const zIndex = 20 - abs;
+            const isCenter = offset === 0;
 
             slide.style.transitionDuration = dragOffset !== 0 ? '0ms' : '';
-            slide.style.transform = `translate3d(calc(-50% + ${x}px), -50%, 0) scale(${scale})`;
-            slide.style.filter = `blur(${blur}px)`;
+            slide.style.transform = `translate3d(calc(-50% + ${x}px), calc(-50% + ${y}px), ${z}px) rotateY(${rotateY}deg) scale(${scale})`;
             slide.style.opacity = String(opacity);
             slide.style.zIndex = String(zIndex);
             slide.style.pointerEvents = abs > 2 ? 'none' : 'auto';
-            slide.classList.toggle('is-center', offset === 0);
+            slide.classList.toggle('is-center', isCenter);
+
+            const inner = slide.querySelector('[data-tl-3d-inner]');
+            const media = slide.querySelector('.tl-slide-3d-media');
+            const shadow = slide.querySelector('[data-tl-shadow]');
+            if (media) {
+                media.style.filter = isCenter ? '' : `blur(${abs === 1 ? 1.8 : 3.6}px)`;
+            }
+            if (!isCenter) {
+                if (inner) {
+                    inner.style.setProperty('--arc-rx', '0deg');
+                    inner.style.setProperty('--arc-ry', '0deg');
+                }
+                if (shadow) {
+                    shadow.style.setProperty('--arc-sx', '0px');
+                    shadow.style.setProperty('--arc-ss', '1');
+                }
+            }
         });
     }
 
@@ -697,6 +783,34 @@ function initTryLookStudio(root) {
         onDragOffset: (dx) => layoutCarousel(dx),
     });
 
+    attach3dTilt({
+        container: track,
+        isActive: () => mode === 'carousel',
+        maxTiltDeg: 15,
+        getTargets: () => {
+            const centerSlide = slides[activeIndex];
+            return {
+                inner: centerSlide?.querySelector('[data-tl-3d-inner]') || null,
+                shadow: centerSlide?.querySelector('[data-tl-shadow]') || null,
+            };
+        },
+    });
+
+    const tlDetail3dStage = root.querySelector('[data-tl-detail-3d-stage]');
+    const tlDetail3dCard = root.querySelector('[data-tl-detail-3d-card]');
+
+    attach3dTilt({
+        container: tlDetail3dStage,
+        isActive: () => mode === 'detail',
+        maxTiltDeg: 10,
+        rxProp: '--arc-drx',
+        ryProp: '--arc-dry',
+        getTargets: () => ({
+            inner: tlDetail3dCard,
+            shadow: null,
+        }),
+    });
+
     // Add All to Bag via JSON fetch
     detailAddAllBtn?.addEventListener('click', async () => {
         const look = looks[activeIndex];
@@ -841,27 +955,48 @@ function initArcShowcase(root) {
 
     function layoutArc(dragOffset = 0) {
         const width = track?.clientWidth || 900;
-        const stepX = width >= 1100 ? 205 : width >= 768 ? 155 : 108;
-        const stepY = width >= 768 ? 46 : 32;
+        const stepX = width >= 1100 ? 215 : width >= 768 ? 160 : 112;
+        const stepY = width >= 768 ? 44 : 30;
         const baseY = width >= 1024 ? -28 : -14;
+        const dragStepProgress = dragOffset / stepX;
 
         cards.forEach((card, idx) => {
             const diff = wrapOffset(idx, activeIndex, items.length);
             const abs = Math.abs(diff);
+            const continuousOffset = diff + dragStepProgress;
             const x = diff * stepX + dragOffset;
-            const y = baseY - diff * stepY + Math.pow(diff, 2) * 10 - dragOffset * 0.18;
-            const scale = diff === 0 ? 1.04 : abs === 1 ? 0.78 : abs === 2 ? 0.58 : 0.44;
-            const rotate = diff * -3.5;
-            const blur = diff === 0 ? 0 : abs === 1 ? 1.5 : 3.5;
-            const opacity = abs > 2 ? 0 : diff === 0 ? 1 : abs === 1 ? 0.88 : 0.62;
+            const y = baseY - diff * stepY + Math.pow(continuousOffset, 2) * 14 - dragOffset * 0.16;
+            const z = diff === 0 && dragOffset === 0 ? 85 : -Math.abs(continuousOffset) * 215;
+            const scale = diff === 0 ? 1.08 : abs === 1 ? 0.85 : abs === 2 ? 0.65 : 0.48;
+            const rotateY = Math.max(-52, Math.min(52, continuousOffset * -32));
+            const rotateZ = continuousOffset * -2.6;
+            const opacity = abs > 2 ? 0 : diff === 0 ? 1 : abs === 1 ? 0.88 : 0.6;
             const zIndex = 20 - abs;
+            const isCenter = diff === 0;
 
+            card.classList.toggle('is-center', isCenter);
             card.style.transitionDuration = dragOffset !== 0 ? '0ms' : '';
-            card.style.transform = `translate3d(calc(-50% + ${x}px), calc(-50% + ${y}px), 0) scale(${scale}) rotate(${rotate}deg)`;
-            card.style.filter = `blur(${blur}px)`;
+            card.style.transform = `translate3d(calc(-50% + ${x}px), calc(-50% + ${y}px), ${z}px) rotateY(${rotateY}deg) rotateZ(${rotateZ}deg) scale(${scale})`;
             card.style.opacity = String(opacity);
             card.style.zIndex = String(zIndex);
             card.style.pointerEvents = abs > 2 ? 'none' : 'auto';
+
+            const inner = card.querySelector('[data-arc-3d-inner]');
+            const media = card.querySelector('.arc-card-3d-media');
+            const shadow = card.querySelector('[data-arc-shadow]');
+            if (media) {
+                media.style.filter = isCenter ? '' : `blur(${abs === 1 ? 1.2 : 3}px)`;
+            }
+            if (!isCenter) {
+                if (inner) {
+                    inner.style.setProperty('--arc-rx', '0deg');
+                    inner.style.setProperty('--arc-ry', '0deg');
+                }
+                if (shadow) {
+                    shadow.style.setProperty('--arc-sx', '0px');
+                    shadow.style.setProperty('--arc-ss', '1');
+                }
+            }
         });
     }
 
@@ -944,7 +1079,14 @@ function initArcShowcase(root) {
 
         if (counter) counter.textContent = `${currentStr} / ${totalStr}`;
         if (arcCat) arcCat.textContent = item.category_label;
-        if (arcTitle) arcTitle.textContent = item.name;
+        if (arcTitle) {
+            arcTitle.textContent = item.name;
+            if (!prefersReducedMotion()) {
+                arcTitle.classList.remove('arc-info-pop');
+                void arcTitle.offsetWidth;
+                arcTitle.classList.add('arc-info-pop');
+            }
+        }
         if (arcPrice) arcPrice.textContent = item.price_formatted;
         if (arcDesc) arcDesc.textContent = item.description;
         if (arcLink) arcLink.href = item.url;
@@ -1095,6 +1237,36 @@ function initArcShowcase(root) {
         isActive: () => mode === 'arc',
         onStep: (dir) => goTo(activeIndex + dir),
         onDragOffset: (dx) => layoutArc(dx),
+    });
+
+    // Smooth 3D mouse-tilt parallax + dynamic shadow tracking for Arc & Detail stages
+    attach3dTilt({
+        container: track,
+        isActive: () => mode === 'arc',
+        maxTiltDeg: 20,
+        getTargets: () => {
+            const centerCard = cards[activeIndex];
+            return {
+                inner: centerCard?.querySelector('[data-arc-3d-inner]') || null,
+                shadow: centerCard?.querySelector('[data-arc-shadow]') || null,
+            };
+        },
+    });
+
+    const detail3dStage = root.querySelector('[data-arc-detail-3d-stage]');
+    const detail3dCard = root.querySelector('[data-arc-detail-3d-card]');
+    const detail3dShadow = root.querySelector('[data-arc-detail-shadow]');
+
+    attach3dTilt({
+        container: detail3dStage,
+        isActive: () => mode === 'detail',
+        maxTiltDeg: 14,
+        rxProp: '--arc-drx',
+        ryProp: '--arc-dry',
+        getTargets: () => ({
+            inner: detail3dCard,
+            shadow: detail3dShadow,
+        }),
     });
 
     window.addEventListener('resize', () => {
