@@ -3,9 +3,11 @@
 namespace Tests\Feature;
 
 use App\Mail\OrderStatusMail;
+use App\Mail\ProductRestockedMail;
 use App\Mail\ReturnRequestReviewedMail;
 use App\Models\Order;
 use App\Models\OrderReturnRequest;
+use App\Models\RestockNotification;
 use App\Models\User;
 use App\Models\UserSizeProfile;
 use App\Models\WishlistItem;
@@ -15,6 +17,8 @@ use App\Support\MySizeAssist;
 use App\Support\PaymentGateway;
 use App\Support\Wishlist;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Mail\Transport\ArrayTransport;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
@@ -272,5 +276,69 @@ class OrderTrackingMailAndSyncTest extends TestCase
         // Removing profile via MySizeAssist deletes from DB.
         app(MySizeAssist::class)->forgetProfile('adult');
         $this->assertSame(0, UserSizeProfile::where('user_id', $user->id)->count());
+    }
+
+    public function test_queued_mailables_deliver_immediately_with_sync_queue_connection(): void
+    {
+        $this->assertSame('sync', config('queue.default'));
+
+        /** @var ArrayTransport $transport */
+        $transport = Mail::mailer('array')->getSymfonyTransport();
+        $transport->flush();
+
+        Catalog::overrideStock('oversized-cotton-tee', 'BV-TEE-BLK', 'XL', 5);
+
+        $order = Order::create([
+            'order_number' => 'BV-20261226-SYNC1',
+            'customer_name' => 'Rina',
+            'customer_phone' => '081234567890',
+            'customer_email' => 'rina@example.com',
+            'shipping_address' => 'Jl. Melati No. 1',
+            'city' => 'Bandung',
+            'postal_code' => '40115',
+            'payment_method' => 'qris',
+            'payment_status' => 'paid',
+            'subtotal' => 149000,
+            'shipping_cost' => 25000,
+            'total' => 174000,
+            'status' => 'processing',
+        ]);
+
+        $item = $order->items()->create([
+            'product_slug' => 'oversized-cotton-tee',
+            'product_name' => 'Oversized Cotton Tee',
+            'color' => 'Black',
+            'sku' => 'BV-TEE-BLK',
+            'size' => 'XL',
+            'unit_price' => 149000,
+            'quantity' => 1,
+            'line_total' => 149000,
+        ]);
+
+        $returnRequest = OrderReturnRequest::create([
+            'order_id' => $order->id,
+            'order_item_id' => $item->id,
+            'type' => OrderReturnRequest::TYPE_EXCHANGE,
+            'requested_size' => 'L',
+            'quantity' => 1,
+            'reason' => 'size_too_small',
+            'status' => OrderReturnRequest::STATUS_APPROVED,
+        ]);
+
+        $alert = RestockNotification::factory()
+            ->forVariant('oversized-cotton-tee', 'BV-TEE-BLK', 'Black', 'XL')
+            ->create(['email' => 'rina@example.com']);
+
+        $product = Catalog::find('oversized-cotton-tee');
+        $this->assertNotNull($product);
+
+        DB::transaction(function () use ($order, $returnRequest, $alert, $product): void {
+            Mail::to('rina@example.com')->send(new OrderStatusMail($order, 'placed'));
+            Mail::to('rina@example.com')->send(new ProductRestockedMail($alert, $product));
+            Mail::to('rina@example.com')->send(new ReturnRequestReviewedMail($returnRequest));
+        });
+
+        $this->assertSame(0, DB::table('jobs')->count());
+        $this->assertCount(3, $transport->messages());
     }
 }
