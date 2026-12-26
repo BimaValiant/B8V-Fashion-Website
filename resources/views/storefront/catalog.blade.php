@@ -109,7 +109,7 @@
         <div data-catalog-sticky-spacer>
             <div
                 data-catalog-sticky-bar
-                class="catalog-sticky-bar -mx-4 border-b border-line bg-paper/92 px-4 py-3 backdrop-blur-md transition-shadow duration-200 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10"
+                class="catalog-sticky-bar -mx-4 border-b border-line bg-paper/92 px-4 py-3 transition-shadow duration-200 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10"
             >
                 <div data-catalog-sticky-inner class="flex flex-wrap items-center justify-between gap-3">
                     <div class="flex min-w-0 flex-1 items-center gap-3">

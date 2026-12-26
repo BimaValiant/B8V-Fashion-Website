@@ -23,11 +23,11 @@
         <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-ink/25" aria-hidden="true"></div>
 
         <div class="absolute left-4 right-4 top-4 flex flex-wrap items-center justify-between gap-2">
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-ink/75 px-3 py-1 text-[10.5px] font-semibold uppercase tracking-label text-paper backdrop-blur-md">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-ink/75 px-3 py-1 text-[10.5px] font-semibold uppercase tracking-label text-paper">
                 {{ $look['eyebrow'] }} · {{ $look['category_label'] }}
             </span>
 
-            <span class="inline-flex items-center rounded-full bg-paper/90 px-3 py-1 text-[11px] font-medium text-ink shadow-xs backdrop-blur-md">
+            <span class="inline-flex items-center rounded-full bg-paper/90 px-3 py-1 text-[11px] font-medium text-ink shadow-xs">
                 {{ $look['stylist_name'] }} · {{ $look['model_height'] }}
             </span>
         </div>
@@ -57,7 +57,7 @@
             <a
                 href="{{ route('products.show', ['slug' => $firstItem['slug'], 'warna' => $firstItem['default_sku']]) }}"
                 data-popover-link
-                class="stylehint-popover-card group/pop flex items-center gap-3 rounded-2xl border border-white/70 bg-paper/92 p-3 text-ink shadow-[0_20px_44px_-16px_rgba(20,19,18,0.42)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-white"
+                class="stylehint-popover-card group/pop flex items-center gap-3 rounded-2xl border border-white/70 bg-paper/92 p-3 text-ink shadow-[0_20px_44px_-16px_rgba(20,19,18,0.42)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-white"
             >
                 <img
                     src="{{ $firstItem['default_image_url'] }}"

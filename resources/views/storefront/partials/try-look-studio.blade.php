@@ -54,9 +54,6 @@
     >
         <script type="application/json" data-try-look-data>@json($looksPayload)</script>
 
-        {{-- Seamless Studio Lighting Wash --}}
-        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_65%_at_50%_48%,rgba(255,255,255,0.55)_0%,rgba(235,235,234,0.1)_65%,rgba(218,217,214,0.45)_100%)]" aria-hidden="true"></div>
-
         <div class="site-container relative z-10">
             {{-- Top Studio Header (Carousel Mode) --}}
             <div data-tl-carousel-header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -80,7 +77,7 @@
                     @if (! request()->routeIs('try-look'))
                         <a
                             href="{{ route('try-look') }}"
-                            class="inline-flex min-h-10 items-center justify-center rounded-md border border-ink/15 bg-white/80 px-4 py-2 text-[12px] font-semibold text-ink backdrop-blur-sm transition hover:border-ink hover:bg-white"
+                            class="inline-flex min-h-10 items-center justify-center rounded-md border border-ink/15 bg-white px-4 py-2 text-[12px] font-semibold text-ink transition hover:border-ink hover:bg-white"
                         >
                             Full Studio
                         </a>
@@ -90,13 +87,6 @@
 
             {{-- MODE 1: Seamless 3D Runway Studio Carousel --}}
             <div data-tl-carousel-stage class="relative mt-4 sm:mt-6">
-                <div
-                    class="arc-orbit-ring pointer-events-none absolute left-1/2 top-[76%] h-[320px] w-[320px] sm:h-[440px] sm:w-[440px] lg:h-[520px] lg:w-[520px]"
-                    aria-hidden="true"
-                >
-                    <div class="arc-orbit-ring-spin h-full w-full rounded-full border border-dashed border-ink/12"></div>
-                </div>
-
                 <div
                     data-tl-track
                     class="tl-track-3d relative mx-auto h-[400px] w-full sm:h-[490px] lg:h-[540px]"
@@ -134,7 +124,7 @@
                     {{-- Floating Circular VIEW Badge (centered over active model) --}}
                     <div
                         data-tl-view-cursor
-                        class="tl-view-pill pointer-events-none absolute left-1/2 top-1/2 z-30 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-ink/10 bg-white/95 text-[10px] font-bold uppercase tracking-[0.16em] text-ink shadow-[0_14px_35px_-10px_rgba(20,19,18,0.28)] backdrop-blur-sm transition-[left,top,opacity,transform] duration-200 ease-out sm:h-16 sm:w-16"
+                        class="tl-view-pill pointer-events-none absolute left-1/2 top-1/2 z-30 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-ink/10 bg-white/95 text-[10px] font-bold uppercase tracking-[0.16em] text-ink shadow-[0_14px_35px_-10px_rgba(20,19,18,0.28)] transition-[left,top,opacity,transform] duration-200 ease-out sm:h-16 sm:w-16"
                         aria-hidden="true"
                     >
                         VIEW
@@ -146,7 +136,7 @@
             <div
                 data-tl-detail-stage
                 hidden
-                class="tl-detail-stage mt-2 hidden rounded-2xl border border-ink/10 bg-white/95 p-4 shadow-[0_32px_90px_-38px_rgba(20,19,18,0.25)] backdrop-blur sm:p-6 lg:p-8"
+                class="tl-detail-stage mt-2 hidden rounded-2xl border border-ink/10 bg-white/95 p-4 shadow-[0_32px_90px_-38px_rgba(20,19,18,0.25)] sm:p-6 lg:p-8"
             >
                 <div class="grid gap-6 lg:grid-cols-12 lg:gap-8">
                     {{-- Left/Center: Full-Body Studio Stage + Hotspot Dots --}}
@@ -189,7 +179,7 @@
                                 <div data-tl-pins class="tl-detail-pins-3d absolute inset-0"></div>
 
                                 <div class="pointer-events-none absolute inset-x-4 bottom-3 flex items-center justify-between gap-3" style="transform: translateZ(32px);">
-                                    <span class="rounded-full bg-ink/80 px-3 py-1 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-paper backdrop-blur-sm">
+                                    <span class="rounded-full bg-ink/80 px-3 py-1 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-paper">
                                         Tap a dot to shop the piece
                                     </span>
                                     <span class="rounded-full bg-white/90 px-2.5 py-1 text-[10.5px] font-medium text-ink shadow-xs" data-tl-detail-model>

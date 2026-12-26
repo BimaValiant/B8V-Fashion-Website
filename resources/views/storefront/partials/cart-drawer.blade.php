@@ -21,7 +21,7 @@
     <button
         type="button"
         data-cart-drawer-close
-        class="absolute inset-0 h-full w-full cursor-default bg-ink/50 backdrop-blur-[2px]"
+        class="absolute inset-0 h-full w-full cursor-default bg-ink/50"
         aria-label="Tutup keranjang"
         tabindex="-1"
     ></button>

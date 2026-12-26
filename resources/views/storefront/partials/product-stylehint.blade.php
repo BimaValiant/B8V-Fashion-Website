@@ -8,10 +8,9 @@
         <div class="site-container">
             <div data-reveal-block class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <div class="inline-flex items-center gap-2 rounded-full border border-wine/20 bg-white/80 px-3 py-1 text-[10.5px] font-semibold uppercase tracking-label text-wine">
-                        <span class="stylehint-live-dot h-1.5 w-1.5 rounded-full bg-wine" aria-hidden="true"></span>
+                    <p class="text-[10.5px] font-semibold uppercase tracking-label text-wine">
                         StyleHint · Shop the Look
-                    </div>
+                    </p>
                     <h2 id="stylehint-heading" class="mt-2.5 font-display text-[1.75rem] leading-[1.05] tracking-[-0.025em] text-ink sm:text-[2.25rem]">
                         Inspirasi Padu Padan
                     </h2>

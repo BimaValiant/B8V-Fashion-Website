@@ -4,9 +4,9 @@
 @section('meta_description', $look['description'])
 
 @section('content')
-    <div class="relative overflow-hidden bg-gradient-to-b from-ecru/45 via-paper to-paper">
+    <div class="relative overflow-hidden bg-paper">
         <section class="site-container py-7 sm:py-11" aria-labelledby="look-heading">
-            <nav aria-label="Breadcrumb" class="inline-flex flex-wrap items-center gap-2 rounded-full border border-line/80 bg-white/80 px-3.5 py-1.5 text-[11.5px] text-stone backdrop-blur-sm">
+            <nav aria-label="Breadcrumb" class="inline-flex flex-wrap items-center gap-2 text-[11.5px] text-stone">
                 <a href="{{ route('home') }}" class="transition-colors hover:text-ink">Beranda</a>
                 <span aria-hidden="true" class="text-line">/</span>
                 <a href="{{ route('stylehint.index') }}" class="transition-colors hover:text-ink">StyleHint</a>
@@ -16,10 +16,9 @@
 
             <div class="stylehint-enter mt-5 mb-6 flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <div class="inline-flex items-center gap-2 rounded-full border border-wine/20 bg-wine/8 px-3 py-1 text-[11px] font-semibold uppercase tracking-label text-wine">
-                        <span class="stylehint-live-dot h-1.5 w-1.5 rounded-full bg-wine" aria-hidden="true"></span>
+                    <p class="text-[11px] font-semibold uppercase tracking-label text-wine">
                         {{ $look['eyebrow'] }} · Shop the Look
-                    </div>
+                    </p>
                     <h1 id="look-heading" class="mt-2.5 font-display text-[2.1rem] leading-[1.0] tracking-[-0.03em] text-ink sm:text-[2.85rem]">
                         {{ $look['title'] }}
                     </h1>
@@ -28,13 +27,13 @@
                 <div class="flex flex-wrap items-center gap-2">
                     <a
                         href="{{ route('try-look') }}"
-                        class="inline-flex items-center gap-2 rounded-xl border border-line bg-white/90 px-4 py-2 text-[12.5px] font-medium text-ink backdrop-blur-sm transition hover:border-ink"
+                        class="inline-flex items-center gap-2 rounded-xl border border-line bg-white/90 px-4 py-2 text-[12.5px] font-medium text-ink transition hover:border-ink"
                     >
                         <span>✦ Studio Lookbook</span>
                     </a>
                     <a
                         href="{{ route('stylehint.index') }}"
-                        class="inline-flex items-center gap-2 rounded-xl border border-line bg-white/90 px-4 py-2 text-[12.5px] font-semibold text-ink backdrop-blur-sm transition hover:border-ink"
+                        class="inline-flex items-center gap-2 rounded-xl border border-line bg-white/90 px-4 py-2 text-[12.5px] font-semibold text-ink transition hover:border-ink"
                     >
                         ← Semua StyleHint
                     </a>
@@ -84,10 +83,9 @@
                                     loading="lazy"
                                     class="h-full w-full object-cover {{ $other['image_position'] }} transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
                                 >
-                                <span class="stylehint-card-sheen" aria-hidden="true"></span>
-                                <span class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/15 to-transparent" aria-hidden="true"></span>
+                                                <span class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/15 to-transparent" aria-hidden="true"></span>
 
-                                <span class="absolute left-3.5 top-3.5 rounded-full bg-paper/88 px-3 py-1 text-[10px] font-semibold uppercase tracking-label text-ink backdrop-blur-md">
+                                <span class="absolute left-3.5 top-3.5 rounded-full bg-paper/88 px-3 py-1 text-[10px] font-semibold uppercase tracking-label text-ink">
                                     {{ $other['category_label'] }} · {{ $other['item_count'] }} Produk
                                 </span>
 
@@ -98,7 +96,7 @@
                                         </span>
                                         <span class="mt-0.5 block truncate font-display text-xl">{{ $other['title'] }}</span>
                                     </span>
-                                    <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-paper/15 text-sm text-paper backdrop-blur-sm transition-all duration-300 group-hover:translate-x-0.5 group-hover:bg-wine">
+                                    <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-paper/15 text-sm text-paper transition-all duration-300 group-hover:translate-x-0.5 group-hover:bg-wine">
                                         →
                                     </span>
                                 </span>

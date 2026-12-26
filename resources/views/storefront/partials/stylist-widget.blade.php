@@ -12,11 +12,8 @@
             data-stylist-toggle
             aria-expanded="false"
             aria-controls="stylist-drawer"
-            class="flex items-center gap-2.5 rounded-full bg-ink px-4 py-3 text-[12.5px] font-semibold text-paper shadow-xl transition hover:bg-wine focus:outline-none focus:ring-2 focus:ring-wine focus:ring-offset-2"
+            class="flex items-center gap-2.5 rounded-md bg-ink px-4 py-3 text-[12.5px] font-semibold text-paper transition hover:bg-wine focus:outline-none focus:ring-2 focus:ring-wine focus:ring-offset-2"
         >
-            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-wine text-[11px] font-bold text-paper">
-                AI
-            </span>
             <span>Tanya Stylist B&amp;V</span>
         </button>
 
@@ -25,13 +22,12 @@
             id="stylist-drawer"
             data-stylist-drawer
             hidden
-            aria-label="AI Personal Stylist B&V"
-            class="fixed bottom-20 right-4 z-50 flex h-[min(560px,calc(100vh-7rem))] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-line bg-paper shadow-2xl sm:bottom-20 sm:right-6"
+            aria-label="Stylist B&V"
+            class="fixed bottom-20 right-4 z-50 flex h-[min(560px,calc(100vh-7rem))] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-lg border border-line bg-paper shadow-xl sm:bottom-20 sm:right-6"
         >
             <header class="flex items-center justify-between border-b border-line bg-ink px-5 py-3.5 text-paper">
                 <div class="flex items-center gap-2.5">
-                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-wine text-xs font-bold text-paper">AI</span>
-                    <div>
+                                        <div>
                         <p class="font-display text-base leading-tight">Personal Stylist</p>
                         <p class="text-[11px] text-paper/70">Rekomendasi outfit, ukuran &amp; stok real-time</p>
                     </div>

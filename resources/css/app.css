@@ -271,10 +271,6 @@
         box-shadow: 0 0 0 5px rgb(247 246 244 / 0.38), 0 10px 24px -6px rgb(20 19 18 / 0.45);
     }
 
-    .stylehint-pin.is-active::after {
-        animation: sh-pin-sonar 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-    }
-
     .stylehint-item-row {
         @apply relative border-line/85 bg-paper/55;
         transition:
@@ -323,26 +319,7 @@
     }
 
     .stylehint-look-card:hover {
-        transform: translateY(-6px);
-        box-shadow: 0 28px 60px -28px rgb(20 19 18 / 0.24);
-    }
-
-    .stylehint-card-sheen {
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(
-            115deg,
-            transparent 25%,
-            rgb(255 255 255 / 0.18) 48%,
-            transparent 68%
-        );
-        transform: translateX(-125%);
-        pointer-events: none;
-        transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .stylehint-look-card:hover .stylehint-card-sheen {
-        transform: translateX(125%);
+        border-color: rgb(20 19 18 / 0.4);
     }
 
     .stylehint-index-pin {
@@ -386,11 +363,7 @@
         animation: sh-panel-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    .stylehint-live-dot {
-        animation: sh-live-dot 2.2s ease-in-out infinite;
-    }
-
-    .size-radio:focus-visible + .size-chip {
+        .size-radio:focus-visible + .size-chip {
         outline: 2px solid var(--color-wine);
         outline-offset: 3px;
     }
@@ -779,14 +752,6 @@
     transform: translateZ(-22px);
 }
 
-.arc-card.is-center .arc-card-3d-float {
-    animation: arc-float-3d 4.2s ease-in-out infinite;
-}
-
-.tl-slide.is-center .tl-slide-3d-float {
-    animation: tl-float-3d 4.8s ease-in-out infinite;
-}
-
 .arc-floor-shadow,
 .tl-floor-shadow {
     transform: translateX(calc(-50% + var(--arc-sx, 0px))) scale(var(--arc-ss, 1));
@@ -797,10 +762,6 @@
 .arc-orbit-ring {
     transform: translate(-50%, -50%) rotateX(74deg);
     transform-style: preserve-3d;
-}
-
-.arc-orbit-ring-spin {
-    animation: arc-orbit-spin 22s linear infinite;
 }
 
 .arc-detail-3d-stage,

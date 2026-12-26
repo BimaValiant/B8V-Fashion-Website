@@ -4,18 +4,10 @@
 @section('meta_description', 'Temukan inspirasi OOTD B&V ala StyleHint. Lihat setiap item yang dikenakan model, pilih ukuranmu, dan tambahkan satu outfit lengkap ke keranjang.')
 
 @section('content')
-    <div class="relative overflow-hidden border-b border-line/70 bg-gradient-to-b from-ecru/55 via-paper to-paper">
-        <div
-            class="pointer-events-none absolute -top-24 right-0 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(142,31,47,0.09)_0%,rgba(142,31,47,0)_70%)]"
-            aria-hidden="true"
-        ></div>
-        <div
-            class="pointer-events-none absolute -bottom-24 left-0 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(216,201,182,0.35)_0%,rgba(216,201,182,0)_70%)]"
-            aria-hidden="true"
-        ></div>
+    <div class="relative overflow-hidden border-b border-line/70 bg-paper">
 
         <section class="site-container relative py-8 sm:py-12" aria-labelledby="stylehint-page-heading">
-            <nav aria-label="Breadcrumb" class="inline-flex flex-wrap items-center gap-2 rounded-full border border-line/80 bg-white/80 px-3.5 py-1.5 text-[11.5px] text-stone backdrop-blur-sm">
+            <nav aria-label="Breadcrumb" class="inline-flex flex-wrap items-center gap-2 text-[11.5px] text-stone">
                 <a href="{{ route('home') }}" class="transition-colors hover:text-ink">Beranda</a>
                 <span aria-hidden="true" class="text-line">/</span>
                 <span class="font-medium text-ink" aria-current="page">StyleHint</span>
@@ -23,10 +15,9 @@
 
             <div class="stylehint-enter mt-6 grid gap-6 lg:grid-cols-12 lg:items-end">
                 <div class="lg:col-span-7">
-                    <div class="inline-flex items-center gap-2 rounded-full border border-wine/20 bg-wine/8 px-3 py-1 text-[11px] font-semibold uppercase tracking-label text-wine">
-                        <span class="stylehint-live-dot h-1.5 w-1.5 rounded-full bg-wine" aria-hidden="true"></span>
+                    <p class="text-[11px] font-semibold uppercase tracking-label text-wine">
                         StyleHint · Editorial Lookbook
-                    </div>
+                    </p>
 
                     <h1 id="stylehint-page-heading" class="mt-3 font-display text-[2.2rem] leading-[0.98] tracking-[-0.035em] text-ink sm:text-[3.1rem]">
                         Inspirasi Gaya Siap Pakai
@@ -38,7 +29,7 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3 lg:col-span-5 lg:justify-end">
-                    <div class="inline-flex items-center gap-3 rounded-2xl border border-line/85 bg-white/85 px-4 py-3 shadow-xs backdrop-blur-sm">
+                    <div class="inline-flex items-center gap-3 rounded-2xl border border-line/85 bg-white/85 px-4 py-3 shadow-xs">
                         <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-ink text-paper font-display text-sm tabular-nums" data-stylehint-count="{{ count($looks) }}">
                             {{ count($looks) }}
                         </div>
@@ -60,7 +51,7 @@
             </div>
 
             {{-- Floating Category Filter Bar with Sliding Active Pill --}}
-            <div class="mt-7 flex flex-col gap-3 rounded-2xl border border-line/85 bg-white/85 p-2 shadow-[0_14px_36px_-26px_rgba(20,19,18,0.2)] backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
+            <div class="mt-7 flex flex-col gap-3 rounded-2xl border border-line/85 bg-white/85 p-2 shadow-[0_14px_36px_-26px_rgba(20,19,18,0.2)] sm:flex-row sm:items-center sm:justify-between">
                 <div
                     data-stylehint-filter-bar
                     class="relative flex flex-wrap items-center gap-1"
@@ -114,16 +105,15 @@
                                 class="h-full w-full object-cover {{ $look['image_position'] }} transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
                             >
                         </a>
-                        <span class="stylehint-card-sheen" aria-hidden="true"></span>
-                        <span class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/15 to-ink/20" aria-hidden="true"></span>
+                                <span class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/15 to-ink/20" aria-hidden="true"></span>
 
                         {{-- Top Glassmorphic Metadata Pills --}}
                         <div class="pointer-events-none absolute inset-x-3.5 top-3.5 z-10 flex items-center justify-between gap-2">
-                            <span class="inline-flex items-center gap-1.5 rounded-full bg-ink/75 px-3 py-1 text-[10px] font-semibold uppercase tracking-label text-paper backdrop-blur-md">
+                            <span class="inline-flex items-center gap-1.5 rounded-full bg-ink/75 px-3 py-1 text-[10px] font-semibold uppercase tracking-label text-paper">
                                 {{ $look['category_label'] }} · {{ $look['item_count'] }} item
                             </span>
 
-                            <span class="inline-flex items-center rounded-full bg-paper/88 px-2.5 py-1 text-[10.5px] font-medium text-ink shadow-xs backdrop-blur-md">
+                            <span class="inline-flex items-center rounded-full bg-paper/88 px-2.5 py-1 text-[10.5px] font-medium text-ink shadow-xs">
                                 {{ $look['stylist_name'] }} · {{ $look['model_height'] }}
                             </span>
                         </div>
@@ -149,7 +139,7 @@
                             @if ($firstItem)
                                 <div
                                     data-stylehint-index-preview
-                                    class="inline-flex max-w-full items-center gap-2 self-start rounded-full border border-paper/20 bg-ink/65 px-2.5 py-1 text-[10.5px] text-paper/95 opacity-0 backdrop-blur-md transition-all duration-300 translate-y-1.5 group-hover:translate-y-0 group-hover:opacity-100"
+                                    class="inline-flex max-w-full items-center gap-2 self-start rounded-full border border-paper/20 bg-ink/65 px-2.5 py-1 text-[10.5px] text-paper/95 opacity-0 transition-all duration-300 translate-y-1.5 group-hover:translate-y-0 group-hover:opacity-100"
                                 >
                                     <span class="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-wine text-[9px] font-bold text-paper tabular-nums" data-preview-num>1</span>
                                     <span class="truncate font-medium" data-preview-text>{{ $firstItem['product']['name'] }}</span>

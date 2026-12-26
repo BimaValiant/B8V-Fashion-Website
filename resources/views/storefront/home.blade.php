@@ -55,7 +55,7 @@
                                     {{ $hero['primary_cta_label'] }}
                                 </a>
                                 @if ($hero['secondary_cta_label'] !== '' && $hero['secondary_cta_url'] !== '')
-                                    <a href="{{ $hero['secondary_cta_url'] }}" class="inline-flex min-h-11 items-center justify-center rounded-md border border-paper/55 bg-ink/40 px-5 py-3 text-[13px] font-semibold text-paper backdrop-blur-xs transition duration-200 hover:-translate-y-0.5 hover:bg-paper hover:text-ink">
+                                    <a href="{{ $hero['secondary_cta_url'] }}" class="inline-flex min-h-11 items-center justify-center rounded-md border border-paper/55 bg-ink/40 px-5 py-3 text-[13px] font-semibold text-paper transition duration-200 hover:-translate-y-0.5 hover:bg-paper hover:text-ink">
                                         {{ $hero['secondary_cta_label'] }}
                                     </a>
                                 @endif

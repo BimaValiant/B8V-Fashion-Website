@@ -63,7 +63,7 @@
                         <button
                             type="button"
                             data-lumina-prev
-                            class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-paper/25 bg-ink/60 text-paper backdrop-blur transition hover:bg-paper hover:text-ink"
+                            class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-paper/25 bg-ink/60 text-paper transition hover:bg-paper hover:text-ink"
                             aria-label="Slide editorial sebelumnya"
                         >
                             ←
@@ -71,7 +71,7 @@
                         <button
                             type="button"
                             data-lumina-next
-                            class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-paper/25 bg-ink/60 text-paper backdrop-blur transition hover:bg-paper hover:text-ink"
+                            class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-paper/25 bg-ink/60 text-paper transition hover:bg-paper hover:text-ink"
                             aria-label="Slide editorial berikutnya"
                         >
                             →

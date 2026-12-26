@@ -145,7 +145,7 @@
                                 <span
                                     data-gallery-3d-badge
                                     hidden
-                                    class="pointer-events-none absolute left-3.5 top-12 z-10 hidden items-center gap-1.5 rounded-full border border-paper/20 bg-ink/85 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-label text-paper backdrop-blur-md tabular-nums"
+                                    class="pointer-events-none absolute left-3.5 top-12 z-10 hidden items-center gap-1.5 rounded-full border border-paper/20 bg-ink/85 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-label text-paper tabular-nums"
                                 >
                                     <span class="h-1.5 w-1.5 rounded-full bg-wine" aria-hidden="true"></span>
                                     <span>3D · <span data-gallery-3d-deg>0°</span></span>
@@ -178,7 +178,7 @@
                                 @endif
 
                                 <div class="absolute inset-x-3 bottom-3 z-10 flex flex-wrap items-center justify-between gap-2">
-                                    <span class="inline-flex items-center gap-1.5 rounded-sm bg-ink/80 px-2.5 py-1 text-[11px] font-medium text-paper tabular-nums backdrop-blur-xs">
+                                    <span class="inline-flex items-center gap-1.5 rounded-sm bg-ink/80 px-2.5 py-1 text-[11px] font-medium text-paper tabular-nums">
                                         <span data-gallery-counter>{{ $activeShotIndex + 1 }} / {{ count($activeGallery) }}</span>
                                         <span aria-hidden="true">·</span>
                                         <span data-gallery-angle-label>{{ $activeShot['label'] }}</span>
@@ -715,7 +715,7 @@
     {{-- Sticky Mobile Buy Bar --}}
     <div
         data-product-sticky-bar
-        class="pointer-events-none fixed inset-x-0 bottom-0 z-30 translate-y-full border-t border-line bg-paper/95 px-4 py-3 backdrop-blur-sm transition duration-300 ease-out lg:hidden"
+        class="pointer-events-none fixed inset-x-0 bottom-0 z-30 translate-y-full border-t border-line bg-paper/95 px-4 py-3 transition duration-300 ease-out lg:hidden"
         aria-hidden="true"
     >
         <div class="mx-auto flex max-w-lg items-center justify-between gap-3">

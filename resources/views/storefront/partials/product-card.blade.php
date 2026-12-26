@@ -5,8 +5,8 @@
     $badgeClasses = match ($product['badge'] ?? null) {
         'Best Seller' => 'bg-ink text-paper',
         '-19%' => 'bg-wine text-paper',
-        'Edisi Terbatas' => 'bg-paper/95 text-ink ring-1 ring-line backdrop-blur-sm',
-        default => 'bg-paper/95 text-ink backdrop-blur-sm',
+        'Edisi Terbatas' => 'bg-paper/95 text-ink ring-1 ring-line',
+        default => 'bg-paper/95 text-ink',
     };
 @endphp
 

@@ -54,21 +54,8 @@
 
             {{-- MODE A: Full-Width Open Diagonal 3D Arc Canvas --}}
             <div data-arc-stage class="relative mt-4">
-                <div class="relative overflow-hidden rounded-2xl border border-ink/8 bg-[radial-gradient(ellipse_75%_72%_at_52%_44%,#ffffff_0%,#f4f3ef_58%,#e7e3dc_100%)] shadow-[0_26px_70px_-38px_rgba(20,19,18,0.22)]">
-                    {{-- Subtle 3D Studio Orbital Pedestal & Ambient Depth --}}
-                    <div
-                        class="arc-orbit-ring pointer-events-none absolute left-1/2 top-[68%] h-[340px] w-[340px] sm:h-[460px] sm:w-[460px] lg:h-[540px] lg:w-[540px]"
-                        aria-hidden="true"
-                    >
-                        <div class="arc-orbit-ring-spin h-full w-full rounded-full border border-dashed border-ink/12"></div>
-                    </div>
-                    <div
-                        class="pointer-events-none absolute left-1/2 top-[44%] h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.95)_0%,rgba(255,255,255,0)_72%)] blur-xl sm:h-80 sm:w-80"
-                        aria-hidden="true"
-                    ></div>
-
-                    <div class="pointer-events-none absolute right-4 top-4 z-20 hidden items-center gap-2 rounded-full border border-ink/10 bg-white/80 px-3 py-1.5 text-[10.5px] font-semibold uppercase tracking-label text-stone backdrop-blur-md sm:inline-flex">
-                        <span class="h-1.5 w-1.5 rounded-full bg-wine" aria-hidden="true"></span>
+                <div class="relative overflow-hidden rounded-md border border-line bg-mist">
+                    <div class="pointer-events-none absolute right-4 top-4 z-20 hidden text-[10.5px] font-semibold uppercase tracking-label text-stone sm:block">
                         <span>3D Studio · Geser atau arahkan kursor</span>
                     </div>
 
@@ -88,7 +75,7 @@
                                 @if ($isCutout)
                                     <div data-arc-3d-inner class="arc-card-3d-inner relative flex h-[220px] w-[185px] items-center justify-center sm:h-[285px] sm:w-[240px] lg:h-[330px] lg:w-[275px]">
                                         <span
-                                            class="arc-card-3d-backdrop pointer-events-none absolute inset-4 rounded-3xl border border-ink/8 bg-white/45 shadow-[0_28px_50px_-24px_rgba(20,19,18,0.18)] backdrop-blur-xs transition-opacity duration-300 group-[.is-center]:opacity-100 opacity-55"
+                                            class="arc-card-3d-backdrop pointer-events-none absolute inset-4 rounded-3xl border border-ink/8 bg-white/45 shadow-[0_28px_50px_-24px_rgba(20,19,18,0.18)] transition-opacity duration-300 group-[.is-center]:opacity-100 opacity-55"
                                             aria-hidden="true"
                                         ></span>
                                         <span
@@ -152,7 +139,7 @@
                         </div>
 
                         {{-- Bottom-Right Floating Quick-Buy Size Pill Matrix --}}
-                        <div class="pointer-events-auto w-full rounded-xl border border-ink/10 bg-white/90 p-3.5 shadow-[0_18px_45px_-22px_rgba(20,19,18,0.28)] backdrop-blur-md sm:w-[300px]">
+                        <div class="pointer-events-auto w-full rounded-xl border border-ink/10 bg-white/90 p-3.5 shadow-[0_18px_45px_-22px_rgba(20,19,18,0.28)] sm:w-[300px]">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-[10px] font-semibold uppercase tracking-label text-stone">Quick Size</span>
                                 <div class="flex items-center gap-1.5" data-arc-swatches></div>
@@ -181,7 +168,7 @@
                         @php $initialIsCutout = ! empty($arcItems[$arcInitial]['is_cutout']); @endphp
                         <div
                             data-arc-detail-3d-stage
-                            class="arc-detail-3d-stage relative mx-auto flex aspect-[4/5] max-w-[430px] items-center justify-center overflow-hidden rounded-2xl bg-[radial-gradient(circle_at_50%_42%,#ffffff_0%,#f4f3ef_65%,#eae7e1_100%)] p-6"
+                            class="arc-detail-3d-stage relative mx-auto flex aspect-[4/5] max-w-[430px] items-center justify-center overflow-hidden rounded-md bg-mist p-6"
                         >
                             <span
                                 data-arc-detail-shadow
